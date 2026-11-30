@@ -1,6 +1,6 @@
 # Trust boundary
 
-The sole information-theoretic/analytic external assumptions are the 18
+The sole information-theoretic/analytic external assumptions are the 20
 `axiom` declarations in `BinaryPair/Trusted.lean`. These are imported mathematical
 results, not a claim that corresponding Lean proofs have been checked.
 
@@ -14,6 +14,8 @@ results, not a claim that corresponding Lean proofs have been checked.
 | `Guo.sharp`, `sharp_eq_iff` | [4, Theorem 2.1], divided by `log 2` to express information in bits |
 | `Guo.independent_sstar`, `dsbs_sstar` | [4, §§2,3,8], the independent and symmetric specializations |
 | `Guo.z_channel` | [4, Lemma D.1], with strict input/channel hypotheses |
+| `ChenNair.phi_continuousAt_one` | [5, Remark 6], only the removable Shannon limit at index one |
+| `Guo.interior_channel` | [4, §4.2], `0<s<1`, `c>0`, `d>0`, `c+d<1` retained |
 
 The square-root and logarithm calculations, the entire finite two-atom model,
 the Hellinger identity, the scalar transfer proof, the cross-index composition,
@@ -54,10 +56,17 @@ outside its specified interval is used.
 
 - Run elaboration and kernel checking if requested; static inspection cannot
   replace this step.
-- Prove the analytic content of Proposition 3 (including behavior through α=1)
-  or supply a certified interval proof. No numerical sampling result is an axiom.
-- Formalize a corrected Section V-C expansion and the properly restricted
-  distinguished-input results if those ancillary analyses are required.
+- Prove strict decrease of the unnormalized excess in Proposition 3. Continuity,
+  unique-root existence, and the exact sign threshold now have proof scripts,
+  using analytic identity and normalized order. The decimal threshold remains
+  uncertified; no numerical sampling result is an axiom.
+- Complete the general-index curvature classification in Section V-C. Exact
+  posterior moments, a Taylor decomposition, the Shannon curvature exception and
+  nonzero cubic coefficient now have proofs. `ShannonAsymptotic.lean` also composes
+  the actual Shannon Taylor residual with the posterior paths and proves the
+  nonzero cubic limit and failure of the quartic bound. The local distinguished-input
+  maximum is proved algebraically; the KL comparison imports Guo's precisely
+  restricted interior statement.
 - Any decimal root estimate, numerical threshold table or conjecture requires
   its own specification and proof. The present `Prop` definitions do not assert them.
 

@@ -4,7 +4,7 @@
 （Zijie Chen、Qianmian Guo、Chandra Nair）的 Lean 4 形式化源码。
 
 **状态：主要定理的证明源码已写出；按用户要求，没有运行 Lean/Lake，也没有构建或内核验证。
-这不是“全篇已通过 Lean 验证”的声明。命题 3 仍未证明，文稿中若干错误和数值/猜想内容另行标注。**
+这不是“全篇已通过 Lean 验证”的声明。命题 3 的连续性、唯一零点及精确失效区间已有证明源码；原始超额的全区间严格递减仍未证明。**
 
 ## 使用的可信前提
 
@@ -13,10 +13,11 @@
 1. Q. Guo, [A Sharp Mutual Information Bound for Binary Pairs](https://arxiv.org/abs/2611.02392v1), 2026。
 2. Z. Chen and C. Nair, [On the Optimality of Dictator Functions and Isoperimetric Inequalities on Boolean Hypercubes](https://chandra.ie.cuhk.edu.hk/pub/papers/HC/BF-conj.pdf), ISIT 2024，extended author version。
 
-全部外部假设集中在 [`BinaryPair/Trusted.lean`](BinaryPair/Trusted.lean)，共 18 个声明。
+全部外部假设集中在 [`BinaryPair/Trusted.lean`](BinaryPair/Trusted.lean)，共 20 个声明。
 Chen–Nair 的归一化、对称性、区间范围、逆函数约定和两段复合凸性采用等价的 Φ 坐标包装；
 跨越参数 1 的拼接、Jensen 转移、不等式和取等推导在本项目证明。
-Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例和 Z-channel 公式显式列出。
+Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例、Z-channel 公式和带原始条件的内部信道比较显式列出。
+参数 1 处的可去极限取自 Chen–Nair Remark 6，其余连续性和解析性直接从公式证明。
 没有把本文的主定理、Hellinger 恒等式、反例或命题 3 作为公理。
 
 `phi`、`phiInv`、`bernoulliKL`、`Pair.sstar` 均有具体数学定义，
@@ -43,13 +44,21 @@ Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例和 Z-cha
 | 定理 2 | `theorem2`、`theorem2_dsbs_equality` | 全区间界及 DSBS 饱和 |
 | Remark 3：均匀输入的半指数等号、η 最优 | `theorem2_half_equality`、`eta_optimal` | 对所有输入有效的替代系数必须 ≥ η |
 | 定理 3、推论 2 | `theorem3`、`corollary2` | 显式补全参数范围 |
-| 命题 3 | `Proposition3Statement` | **仅命题定义，未证明、未假设** |
+| 命题 3：连续性与唯一零点 | `Continuity.lean`、`AnalyticExcess.lean` | 证明源码，唯一零点位于 `(1/2,1)` |
+| 命题 3：精确失效区间 | `Threshold.lean` | `E(a)>0 ↔ a<criticalIndex`，没有小数阈值假设 |
+| 命题 3：原始超额严格递减 | `proposition3_iff_strictAnti` | **剩余未证条款，未作为公理** |
 | 猜想 1 | `Conjecture1Statement` | **仅命题定义** |
 | 数值表格、优化搜索、临界指数小数 | 文稿审查记录 | 不作为形式证明 |
-| 第 V-C 节局部展开和第 VI-A 节非退化分析 | 文稿审查记录 | 原文有错误；未形式化完整修正版 |
+| 第 V-C 节局部展开 | `LocalAnalysis.lean` | 精确三/四阶矩、Taylor 分解、Shannon 三阶导数和非零三次系数 |
+| 原文 `O(k⁴)` 断言的实际 Shannon 反例 | `ShannonAsymptotic.lean` | 余项除以 `k³` 趋于 `-27/(256 log 2)`，右侧不是 `O(k⁴)` |
+| 式 (18) 的 Shannon 例外 | `shannon_curvature_ratio` | 精确证明 `ρ₁(s)=1`，不能声称唯一取等输入 |
+| 第 VI-A 节局部系数最大值 | `ChannelCoefficient.lean` | 平方差恒等式、局部界、内部信道唯一最大输入和最大值 |
+| 第 VI-A 节 KL 系数比较 | `interior_sstar_le_eta`、`interior_sstar_eq_eta_iff` | 保留 Guo 原始非退化条件 |
+| 删除非退化条件的反例 | `constantChannelExample_equality_nonunique` | 精确反例源码 |
 
 `OpenStatements.lean` 里的 `def ... : Prop` 仅描述问题，不提供该命题的证明。
-其中 `violation_below_root` 显式要求严格单调性前提，不能当作命题 3 已完成。
+早期 `violation_below_root` 保留其显式前提；后续 `failure_below_criticalIndex` 已独立证明失效区间，
+不使用原始超额严格单调性的假设。`proposition3_iff_strictAnti` 精确隔离剩余条款。
 
 ## 为保证陈述正确所做的修正
 
@@ -60,7 +69,8 @@ Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例和 Z-cha
 - 不接受原文一般情形下的 `O(k⁴)` 余项，也不接受没有非退化条件的
   `s* = η ↔ s = s₀`。
 
-完整说明见 [`docs/ManuscriptAudit.md`](docs/ManuscriptAudit.md)。
+连续性、解析性和归一化单调性如何给出唯一阈值，见 [后续证明说明](docs/FollowupProofs.md)。
+完整文稿审查见 [`docs/ManuscriptAudit.md`](docs/ManuscriptAudit.md)。
 上述问题属于本文，不属于用户要求信任的两篇参考文献。
 
 ## 项目与检查

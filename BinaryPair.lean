@@ -2,3 +2,7 @@ import BinaryPair.Main
 import BinaryPair.Endpoints
 import BinaryPair.Examples
 import BinaryPair.OpenStatements
+import BinaryPair.Threshold
+import BinaryPair.LocalAnalysis
+import BinaryPair.ChannelCoefficient
+import BinaryPair.ShannonAsymptotic

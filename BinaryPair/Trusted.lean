@@ -55,6 +55,12 @@ axiom lower_transfer {a b : ℝ} (ha : 1 / 2 ≤ a) (hab : a ≤ b) (hb : b ≤ 
 axiom upper_transfer {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) (hb : b ≤ 2) :
   TransferMap (transport a b)
 
+/-- [5, Remark 6]: the removable limit at index one is Shannon entropy.
+Only continuity at this one index is imported; all other index continuity is
+proved from the explicit formula in `Continuity.lean`. -/
+axiom phi_continuousAt_one {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
+  ContinuousAt (fun a : ℝ => phi a p) 1
+
 end ChenNair
 
 namespace Guo
@@ -75,6 +81,15 @@ axiom dsbs_sstar (B : Pair) (h : B.dsbs) : B.sstar = (1 - 2 * B.c) ^ 2
 axiom z_channel (B : Pair) (hs : B.s ∈ Set.Ioo 0 1)
     (hc : B.c ∈ Set.Ioo 0 1) (hd : B.d = 0) :
   B.sstar = Real.log B.q / Real.log B.s
+
+/-- [4, §4.2, equations (4.3)--(4.4) and the following tangent argument].
+The original interior/positive-slope hypotheses are retained verbatim. -/
+axiom interior_channel (B : Pair) (hs : B.s ∈ Set.Ioo 0 1)
+    (hc : 0 < B.c) (hd : 0 < B.d) (hcd : B.c + B.d < 1) :
+  B.sstar ≤ B.eta ∧
+    (B.sstar = B.eta ↔ B.s =
+      Real.sqrt (B.c * (1 - B.c)) /
+        (Real.sqrt (B.c * (1 - B.c)) + Real.sqrt (B.d * (1 - B.d))))
 
 end Guo
 end BinaryPair

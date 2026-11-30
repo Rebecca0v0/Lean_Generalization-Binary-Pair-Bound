@@ -1,10 +1,12 @@
 import BinaryPair.Examples
 
 /-!
-# Explicitly unproved statements
+# Specifications not assumed as axioms
 
-These are propositions (definitions), NOT axioms and NOT theorems. In particular
-neither one becomes available to the proved development by importing this file.
+These are propositions (definitions), NOT axioms. Merely importing this file
+does not supply their proofs. Continuity, uniqueness and the exact crossing
+interval of Proposition 3 are proved in later modules; its raw strict-decrease
+clause remains open. Conjecture 1 remains open.
 -/
 namespace BinaryPair
 

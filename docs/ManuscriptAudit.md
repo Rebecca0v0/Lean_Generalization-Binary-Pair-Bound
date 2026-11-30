@@ -86,6 +86,12 @@ lim(k→0) [HΦ₁ - Φ₁''(s) s²(1-s)² k² / (2q(1-q))] / k³
   = -27 / (256 log 2) ≠ 0.
 ```
 
+This is now represented by actual Lean proof scripts, not just this audit's
+calculation: `weakShannonRemainder_eq_entropy` ties the scalar residual to the
+concrete binary pair; `weakShannonRemainder_div_cube_tendsto` proves the limit;
+and `weakShannonRemainder_not_isBigO_fourth_right` disproves the quartic bound
+along valid channels. These source proofs have not been compiled.
+
 The paper's assertion after equation (18) that the supremum is attained
 only at `s = 1/2` also needs the exception `α = 1`: the same paragraph
 correctly states `ρ₁(s) = 1` for every `0 < s < 1`.
@@ -118,8 +124,13 @@ decrease or uniqueness. A high-precision numerical check gives a zero near
 Sampled derivatives are negative and the entries in Table I agree with
 direct evaluation. These observations do not prove a derivative sign on
 an entire interval or rule out further zeros. The root approximation is
-not a formal theorem or an extra trusted axiom. An independent analytic
-proof or certified interval argument is needed for the full Proposition 3.
+not a formal theorem or an extra trusted axiom. The follow-up formalization now supplies an independent analytic proof of
+continuity and the unique-zero conclusion; it does not use the decimal evidence.
+`ExcessOrder.lean` proves normalized excess is nonincreasing. Two zeros would
+therefore force an interval of zeros; `AnalyticExcess.lean` rules that out by
+analytic continuation on `(0,1)` and the known positive value at `1/2`.
+`Threshold.lean` then proves the exact sign threshold. Strict decrease of the
+unnormalized excess and the decimal localization remain unproved.
 
 The exact radical inequality in Proposition 2 is a different matter: it
 has a short algebraic proof and is recorded in

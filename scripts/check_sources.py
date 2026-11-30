@@ -8,7 +8,7 @@ AUTHORIZED = {
     "phi_mem", "phi_zero", "phi_half", "phi_symm", "phi_strictAnti",
     "phi_two", "phi_hellinger", "inv_mem", "right_inverse", "left_inverse",
     "lower_transfer", "upper_transfer", "sstar_mem", "sharp", "sharp_eq_iff",
-    "independent_sstar", "dsbs_sstar", "z_channel",
+    "independent_sstar", "dsbs_sstar", "z_channel", "phi_continuousAt_one", "interior_channel",
 }
 
 
