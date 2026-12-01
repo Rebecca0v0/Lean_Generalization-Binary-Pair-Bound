@@ -9,3 +9,6 @@ import BinaryPair.ShannonAsymptotic
 import BinaryPair.StrictExcess
 import BinaryPair.CurvatureBoundary
 import BinaryPair.IntervalCertificate
+import BinaryPair.CurvatureTaylor
+import BinaryPair.CurvatureClassification
+import BinaryPair.WeakChannel

@@ -92,9 +92,19 @@ concrete binary pair; `weakShannonRemainder_div_cube_tendsto` proves the limit;
 and `weakShannonRemainder_not_isBigO_fourth_right` disproves the quartic bound
 along valid channels. These source proofs have not been compiled.
 
+`WeakChannel.lean` supplies the corrected general statement for arbitrary
+interior `s,c0` and every positive index: the actual entropy equals the printed
+exact-`q` quadratic term plus `o(k²)`, and its quotient by `k²` has the expected
+limit. The Shannon counterexample explains why replacing that little-o remainder
+by the paper's `O(k⁴)` is not justified.
+
 The paper's assertion after equation (18) that the supremum is attained
 only at `s = 1/2` also needs the exception `α = 1`: the same paragraph
 correctly states `ρ₁(s) = 1` for every `0 < s < 1`.
+The later `CurvatureClassification.lean` proves the maximum and boundedness
+classification for `0<α≤2`. Its equality theorem states the corrected condition
+`ρ_α(s)=1 iff α=1 or s=1/2` for `1≤α≤2`, with strictness derived from the
+actual family rather than an added premise.
 
 ### Equality in the channel-wide comparison
 

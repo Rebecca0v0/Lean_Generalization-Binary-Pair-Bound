@@ -54,11 +54,15 @@ Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例、Z-chan
 | 猜想 1 | `Conjecture1Statement` | **仅命题定义** |
 | 数值表格、优化搜索 | 文稿审查记录 | 不作为形式证明 |
 | 第 V-C 节局部展开 | `LocalAnalysis.lean` | 精确三/四阶矩、Taylor 分解、Shannon 三阶导数和非零三次系数 |
+| 一般弱信道的实际二阶展开 | `WeakChannel.lean` | 任意内部 `s,c₀`，实际熵为精确 `q(k)` 二次项加 `o(k²)`；给出熵除以 `k²` 的极限 |
 | 原文 `O(k⁴)` 断言的实际 Shannon 反例 | `ShannonAsymptotic.lean` | 余项除以 `k³` 趋于 `-27/(256 log 2)`，右侧不是 `O(k⁴)` |
 | 式 (18) 的 Shannon 例外 | `shannon_curvature_ratio` | 精确证明 `ρ₁(s)=1`，不能声称唯一取等输入 |
 | 一般参数二阶导数与中心曲率 | `Curvature.lean` | `κₐ = 4a log₂(a)/(a-1)`；所有正参数下 `κₐ>0` |
+| 实际 Φ 函数的二阶 Taylor 极限 | `CurvatureTaylor.lean` | 内部光滑性、`o((p-s)²)` 余项及 `Φₐ/Φ₁→κₐ/κ₁` 的中心极限 |
 | 式 (18) 的下半区间 | `CurvatureBoundary.lean` | 所有 `0<a<1` 的 `ρₐ(p)p^(1-a)→a`、无界性及单位界失败 |
 | 曲率上界的端点 | `curvatureRatio_one_maximum`、`curvatureRatio_two_maximum` | `a=1,2` 最大值为 1；`a=2` 唯一在均匀输入取等 |
+| 式 (18) 的完整最大值分类 | `CurvatureUpper.lean`、`CurvatureClassification.lean` | 对 `0<a≤2`，曲率比有界（等价于最大值为 1）当且仅当 `a≥1` |
+| 式 (18) 的完整取等分类 | `CurvatureStrict.lean`、`curvatureRatio_eq_one_iff_shannon_or_half` | 对 `1≤a≤2`，`ρₐ(p)=1 ↔ a=1 ∨ p=1/2` |
 | 第 VI-A 节局部系数最大值 | `ChannelCoefficient.lean` | 平方差恒等式、局部界、内部信道唯一最大输入和最大值 |
 | 第 VI-A 节 KL 系数比较 | `interior_sstar_le_eta`、`interior_sstar_eq_eta_iff` | 保留 Guo 原始非退化条件 |
 | 删除非退化条件的反例 | `constantChannelExample_equality_nonunique` | 精确反例源码 |

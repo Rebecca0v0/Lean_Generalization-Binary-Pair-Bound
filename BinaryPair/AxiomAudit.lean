@@ -51,3 +51,16 @@ import BinaryPair
 #print axioms BinaryPair.IntervalCertificate.strictAnti_of_derivativeSoundness
 #print axioms BinaryPair.IntervalCertificate.proposition3_of_derivativeSoundness
 #print axioms BinaryPair.IntervalCertificate.criticalIndex_bracket_of_boundarySoundness
+#print axioms BinaryPair.phi_quadraticResidual_isLittleO
+#print axioms BinaryPair.phi_ratio_tendsto_center
+#print axioms BinaryPair.transport_increment_le_center
+#print axioms BinaryPair.deriv2_phi_le_center_ratio
+#print axioms BinaryPair.curvatureRatio_le_one
+#print axioms BinaryPair.curvatureRatio_maximum_iff
+#print axioms BinaryPair.curvatureRange_bddAbove_iff
+#print axioms BinaryPair.WeakChannel.pair_entropy
+#print axioms BinaryPair.WeakChannel.entropy_quadratic_isLittleO
+#print axioms BinaryPair.WeakChannel.entropy_div_square_tendsto
+#print axioms BinaryPair.transport_ratio_lt_center
+#print axioms BinaryPair.curvatureRatio_lt_one
+#print axioms BinaryPair.curvatureRatio_eq_one_iff_shannon_or_half

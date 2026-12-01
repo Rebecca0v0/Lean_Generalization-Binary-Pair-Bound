@@ -29,6 +29,13 @@ same-side index ranges; extending across index one is a new derived theorem.
 No unrestricted `s* = eta iff s = s0` statement is imported. Guo's interior
 hypotheses must not be dropped at deterministic or independent channels.
 
+The general curvature classification is derived from the existing transfer
+premise, explicit spatial derivatives, Taylor--Peano limits, and real analytic
+continuation. It includes unboundedness below one, maximum one above one, and
+strict uniqueness except at the Shannon member. The arbitrary-interior weak
+channel expansion is also proved from the actual family's Taylor residual;
+there is no new remainder-bound or curvature premise.
+
 Ordinary Lean/mathlib foundational dependencies (for example classical choice,
 propositional extensionality and quotient soundness) are separate from these
 mathematical imports. `BinaryPair/AxiomAudit.lean` can display actual transitive
@@ -70,16 +77,6 @@ outside its specified interval is used.
   interval calculation proves derivative negativity on the full interval and
   brackets the root between `0.87301452` and `0.87301453`; its enclosure soundness
   is not yet a Lean theorem. No certificate data or numerical result is an axiom.
-- Complete the upper curvature bound and equality classification for `1<a<2`
-  in Section V-C. The actual first and second derivatives, positive center
-  normalization, and the full `0<a<1` curvature singularity now have proof scripts.
-  The Shannon and variance endpoints are also covered. Exact
-  posterior moments, a Taylor decomposition, the Shannon curvature exception and
-  nonzero cubic coefficient now have proofs. `ShannonAsymptotic.lean` also composes
-  the actual Shannon Taylor residual with the posterior paths and proves the
-  nonzero cubic limit and failure of the quartic bound. The local distinguished-input
-  maximum is proved algebraically; the KL comparison imports Guo's precisely
-  restricted interior statement.
 - Formalize the analytic enclosure lemmas behind the external decimal root
   certificate. The other numerical threshold tables and conjecture still require
   their own specifications and proofs; the present `Prop` definitions do not assert them.

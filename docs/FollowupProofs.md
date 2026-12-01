@@ -99,13 +99,49 @@ derivative calculation is proved here. The module proves positive center
 curvature for every `a>0`, the Shannon identity `rho_1=1`, and
 `rho_2(p)=4p(1-p)` with its unique maximum at `p=1/2`.
 
+`CurvatureTaylor.lean` proves interior smoothness from the actual real-power
+formula and applies second-order Taylor--Peano. At the center the constant and
+linear terms vanish, so `Phi_a(p)/(p-1/2)^2` tends to `kappa(a)/2`. Dividing by
+the positive Shannon limit gives `Phi_a(p)/Phi_1(p) → kappa(a)/kappa(1)` at the
+punctured center. No differentiability of the inverse at zero is assumed.
+
 For `0<a<1`, `CurvatureBoundary.lean` rewrites
 `rho_a(p) p^(1-a)` into an expression continuous at zero. Every remaining power
 of `p` has a positive exponent, giving the exact right-sided limit `a`. Since
 `p^(1-a)` tends to zero, the positive limit implies that `rho_a` is unbounded
 above on `(0,1)`. This supplies the whole sub-Shannon part of the classification,
-without misusing a real-valued supremum on an unbounded set. The upper bound and
-strict equality classification for `1<a<2` still require their own proof.
+without misusing a real-valued supremum on an unbounded set.
+
+For `1≤a≤2`, `CurvatureUpper.lean` uses the concave transport
+`F=Phi_a o Phi_1^{-1}` and the center ratio limit to bound every secant slope
+of `F` by `K=kappa(a)/kappa(1)`. Thus `H(x)=Kx-F(x)` is both convex and
+nondecreasing. The Shannon function is convex by its explicitly positive
+second derivative, so `H(Phi_1(p))=K Phi_1(p)-Phi_a(p)` is convex. Monotonicity
+of its first derivative then gives `Phi_a''≤K Phi_1''`, hence `rho_a≤1`.
+The same argument is recorded locally for later strict comparisons.
+
+`CurvatureClassification.lean` combines both branches: for `0<a≤2`, the
+curvature range is bounded above exactly when `a≥1`, and exactly in that case
+it has greatest element one. The balanced input attains that value. This
+establishes the maximum-value classification separately from uniqueness.
+
+`CurvatureStrict.lean` supplies uniqueness for `1<a≤2`. Here `K>1`. Equality
+`F(z)=Kz` at any `z>0` would force `F(t)=Kt` for `0≤t≤z` by concavity and
+the already proved tangent bound. This gives `Phi_a=K Phi_1` near the center.
+Spatial real analyticity extends that identity throughout `(0,1)`; continuity
+at zero and the common value one force `K=1`, a contradiction. Thus
+`F(z)/z<K` for each positive `z`. At a noncentral probability, choose
+`0<z<Phi_1(p)` and a small neighborhood with its Shannon image above `z`.
+The local second-derivative comparison uses the strictly smaller constant
+`F(z)/z`, proving `rho_a(p)<1`. The combined equality statement is
+
+```text
+for 1≤a≤2 and 0<p<1:
+rho_a(p)=1  iff  a=1 or p=1/2.
+```
+
+Neither the strict tangent inequality nor its analyticity argument is imported
+from the references.
 
 ## Local terms and the omitted cubic contribution
 
@@ -122,6 +158,22 @@ An exact Taylor decomposition separates the quadratic term, the cubic term,
 and the expectation of a defined residual. Error-bound theorems retain their
 explicit pointwise residual hypotheses. They do not turn a Taylor expansion
 into an unannounced assumption.
+
+`WeakChannel.lean` now instantiates a genuine second-order Taylor theorem for
+arbitrary fixed `s,c0∈(0,1)` and the concrete path
+`c=c0(1-k)`, `d=(1-c0)(1-k)`. It proves admissibility, the exact output mass
+`q(k)=c0+(s-c0)k`, and the actual posterior expressions. The mean-zero linear
+terms cancel, and the posterior paths compose with the actual family's Peano
+residual. Thus, along valid channels as `k→0+`,
+
+```text
+H_Phi_a = Phi_a''(s) s²(1-s)² k²/[2 q(k)(1-q(k))] + o(k²),
+H_Phi_a/k² → Phi_a''(s) s²(1-s)²/[2 c0(1-c0)].
+```
+
+This proof has no residual-bound premise and applies to every fixed positive
+index, including one. It supplies the correct general second-order assertion
+without claiming that the next term vanishes.
 
 For the actual Shannon member, the first three derivatives are computed from
 the explicit logarithmic formula. This proves the curvature ratio is identically
