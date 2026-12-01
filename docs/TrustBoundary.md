@@ -44,10 +44,21 @@ axiom dependencies after compilation; it was not run for this delivery.
 `IntervalCertificate.lean` contains the external certificate as rational data,
 ordinary `decide` proof scripts for finite arithmetic, and a real interval
 coverage argument. It does not assert the data enclose the actual derivative.
-Its `proposition3_of_derivativeSoundness` and
-`criticalIndex_bracket_of_boundarySoundness` theorems retain those analytic
-soundness statements as explicit arguments. No value satisfying either
-soundness predicate is supplied; they are not additions to `Trusted.lean`.
+Its conditional bridge theorems retain analytic soundness as explicit arguments.
+`Proposition3.lean` now supplies both arguments, using the real semantics theorem
+of `CertificateExpr.lean`, the derivative identities in `CertificateFormula.lean`,
+and the finite checked rows in `CertificateReplay.lean`. The final `proposition3`
+and `criticalIndex_decimal_bracket` have no extra numerical soundness hypothesis.
+
+The evaluator's real interval operations and outward dyadic rounding are proved
+in `CertificateInterval.lean`. `CertificateExponential.lean` uses mathlib's
+Taylor remainder and inverse-exponential checks for log hints.
+`CertificateSpecial.lean` proves the four relative series identities, derivatives,
+and uniform polynomial tails. Each concrete row has a plain `by decide` field
+checking only rational arithmetic. Python generates candidate data and rehearses
+the calculation; it is not a trusted oracle in the Lean theorem statements.
+All of these are source proofs, including the finite `decide` calls: none has
+been executed by Lean for this delivery.
 
 ## Model conventions
 
@@ -71,14 +82,7 @@ outside its specified interval is used.
 
 - Run elaboration and kernel checking if requested; static inspection cannot
   replace this step.
-- Prove strict decrease of the unnormalized excess above its unique root in
-  Proposition 3. Continuity, unique-root existence, the exact sign threshold,
-  and strict decrease up to the root have proof scripts. An external exact-rational
-  interval calculation proves derivative negativity on the full interval and
-  brackets the root between `0.87301452` and `0.87301453`; its enclosure soundness
-  is not yet a Lean theorem. No certificate data or numerical result is an axiom.
-- Formalize the analytic enclosure lemmas behind the external decimal root
-  certificate. The other numerical threshold tables and conjecture still require
+- The other numerical threshold tables and conjecture still require
   their own specifications and proofs; the present `Prop` definitions do not assert them.
 
 Sources: [Guo v1](https://arxiv.org/abs/2611.02392v1),

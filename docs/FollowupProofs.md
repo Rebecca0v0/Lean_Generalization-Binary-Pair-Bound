@@ -55,9 +55,8 @@ criticalIndex < a  implies  E(a) < 0
 for `a∈[1/2,2]`. Consequently the proposed universal bound fails for every
 `a∈[1/2,criticalIndex)`. No decimal approximation is used in these proofs.
 
-`proposition3_iff_strictAnti` records that the full qualitative Proposition 3
-now reduces to its still-unproved strict-decrease clause. None of the new
-crossing theorems assumes that clause.
+`proposition3_iff_strictAnti` separates the strict-decrease clause from the
+other qualitative conclusions. None of the crossing theorems assumes it.
 
 `StrictExcess.lean` strengthens the order result. The normalized excess is
 analytic on `(0,1)` and has no constant interval: otherwise the analytic identity
@@ -66,23 +65,26 @@ Consequently `N` is strictly decreasing on `[1/2,1)`. On the nonnegative branch,
 the positive nonincreasing factor `Psi_a(r)` preserves strict decrease of
 `E=Psi_a(r)N`. This proves strict decrease of the original excess on
 `[1/2,criticalIndex]`. Its exact sign theorem supplies comparisons across the
-root, so `proposition3_iff_strictAnti_after_critical` reduces the remaining
-obligation to `[criticalIndex,2]`.
+root, so `proposition3_iff_strictAnti_after_critical` reduces the strict-order
+claim to `[criticalIndex,2]`.
 
-A sufficient remaining analytic inequality is
+A sufficient analytic inequality for the full strict-order claim is
 `∂a Φa(p) > q ∂a Φa(r)` for the fixed `p,r,q` above (with the removable
 index one handled separately). The composition-convexity result alone does not
 supply this absolute parameter-derivative comparison. After the zero, the
 product `E(a)=Ψa(r)N(a)` has a decreasing positive factor and a negative factor;
 monotonicity of both factors does not determine the product's derivative sign.
 
-The external exact-rational interval calculation now verifies this derivative
-inequality on all of `[1/2,2]`, including the regularized index one, and certifies
-`0.87301452 < criticalIndex < 0.87301453`. It is a complete interval calculation
-with Taylor remainder bounds, rather than point sampling. Its analytic enclosure
-lemmas and evaluator soundness have not been formalized in Lean. See
-[IntervalCertificate.md](IntervalCertificate.md) for the reproducible certificate
-and precise separation from the Lean proof layer.
+The exact-rational interval calculation covers this derivative inequality on all
+of `[1/2,2]`, including the regularized index one. The `Certificate*` modules now
+prove the real soundness of its rounded arithmetic, exponential and relative
+series bounds, checked logarithm hints, and actual derivative formulas. Concrete
+proof-carrying rows validate the original 362 derivative records and four boundary
+records using ordinary `by decide` scripts. `Proposition3.lean` supplies both
+formerly explicit soundness arguments and concludes full strict decrease and
+`0.87301452 < criticalIndex < 0.87301453`. See
+[IntervalCertificate.md](IntervalCertificate.md) for the full proof chain.
+These source proofs, including `decide`, remain unexecuted as requested.
 
 ## Curvature and the sub-Shannon singularity
 

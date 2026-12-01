@@ -12,3 +12,4 @@ import BinaryPair.IntervalCertificate
 import BinaryPair.CurvatureTaylor
 import BinaryPair.CurvatureClassification
 import BinaryPair.WeakChannel
+import BinaryPair.Proposition3

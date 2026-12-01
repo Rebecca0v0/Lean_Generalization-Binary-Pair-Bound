@@ -4,17 +4,17 @@ import BinaryPair.Examples
 # Specifications not assumed as axioms
 
 These are propositions (definitions), NOT axioms. Merely importing this file
-does not supply their proofs. Continuity, uniqueness and the exact crossing
-interval of Proposition 3 are proved in later modules; its raw strict-decrease
-clause remains open. Conjecture 1 remains open.
+does not supply their proofs. The full Proposition 3, including raw strict
+decrease and its decimal root bracket, is proved in later modules culminating
+in `Proposition3.lean`. Conjecture 1 remains open.
 -/
 namespace BinaryPair
 
 noncomputable def counterexampleExcess (a : ℝ) : ℝ :=
   counterexample.entropy (phi a) - profile a (1 / 2)
 
-/-- The analytic content of Proposition 3. The decimal approximation is omitted:
-a numerical tolerance would have to be specified and certified separately. -/
+/-- The qualitative content of Proposition 3. Its decimal bracket is stated
+and proved separately by `criticalIndex_decimal_bracket`. -/
 def Proposition3Statement : Prop :=
   ContinuousOn counterexampleExcess (Set.Icc (1 / 2) 2) ∧
   StrictAntiOn counterexampleExcess (Set.Icc (1 / 2) 2) ∧
@@ -25,7 +25,7 @@ def Conjecture1Statement : Prop :=
   ∀ a ∈ Set.Ico (1 / 2 : ℝ) 1, ¬ Admissible a 2
 
 /-- What the strict-decrease assertion would imply below a certified root.
-The unproved premise is visible in the theorem's type. -/
+The strict-order premise is visible in this reusable theorem's type. -/
 theorem violation_below_root
     (hmono : StrictAntiOn counterexampleExcess (Set.Icc (1 / 2) 2))
     {a r : ℝ} (ha : a ∈ Set.Icc (1 / 2) 2) (hr : r ∈ Set.Icc (1 / 2) 2)

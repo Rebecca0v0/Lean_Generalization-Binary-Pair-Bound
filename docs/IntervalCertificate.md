@@ -1,10 +1,11 @@
 # Exact-rational interval calculation for Proposition 3
 
-This calculation certifies the numerical claims at the level of a small Python
-interval program and the analytic remainder estimates documented below. **It is
-not a Lean-kernel proof.** No resulting sign, decimal estimate, or derivative
-bound is inserted into `Trusted.lean`, and no Lean theorem may cite the JSON as
-though it supplied a proof term.
+The original Python calculation supplies a reproducible rational certificate.
+The added Lean modules now prove the arithmetic and analytic soundness of a
+checker that validates every original enclosure and derives Proposition 3.
+**All Lean proofs are uncompiled source: no Lean/Lake or kernel check was run.**
+Neither Python output nor JSON data is inserted into `Trusted.lean` or accepted
+as an external proof term.
 
 ## Results and reproduction
 
@@ -15,6 +16,8 @@ python3 scripts/certify_counterexample.py
 python3 scripts/certify_counterexample.py --verify docs/counterexample_certificate.json
 python3 scripts/export_interval_certificate.py
 python3 scripts/export_interval_certificate.py --check
+python3 scripts/export_analytic_certificate.py
+python3 scripts/export_analytic_certificate.py --check
 ```
 
 Only the Python standard library is needed. The evaluator uses `Fraction` and
@@ -25,6 +28,14 @@ The exporter writes `BinaryPair/IntervalCertificate.lean` deterministically from
 the JSON and records its SHA-256 digest. Its `--check` option checks that the
 generated source matches the JSON; neither exporter command invokes Lean or
 validates an analytic enclosure theorem.
+
+The analytic exporter writes `CertificatePrograms.lean` and
+`CertificateReplay.lean`. It also rehearses the new checked evaluator with exact
+rational arithmetic and verifies containment in all 362 original derivative
+records and all four original boundary records. This generator rehearsal is
+separate from executing the generated Lean `by decide` proof scripts, which has
+not been done. The two evaluators use different but compatible analytic bounds;
+the original Python algorithm is documented first, and the Lean checker below.
 
 The certificate records strict signs at the original requested endpoints
 `0.87301` and `0.87302`, and at the tighter rational endpoints:
@@ -194,47 +205,55 @@ All these error bounds are exact rational numbers. The series and derivative
 series converge uniformly on the checked closed radius, so termwise
 operations used above are justified by standard power-series analysis.
 
-## Lean rational certificate and remaining analytic bridge
+## Lean analytic checker and final proof
 
-The mathematical algorithm is a complete interval argument, not a finite grid
-sample. However, its execution currently trusts Python's integer/Fraction
-implementation and this evaluator, and the transcendental enclosure lemmas are
-explained here rather than proved in Lean.
+`IntervalCertificate.lean` records the original partition, rational signs, and
+coverage of every real point in `[1/2,2)`. The generic coverage proof includes
+irrational points and shared endpoints, as needed by the mean value theorem.
+The new proof chain supplies both its `DerivativeSoundness` and
+`BoundarySoundness` predicates for the actual `counterexampleExcess`.
 
-`BinaryPair/IntervalCertificate.lean` now contains all 362 rational derivative
-cells and the four boundary-value records. Its proof source uses ordinary
-`by decide` for exact partition links, positive cell widths, ordered negative
-derivative bounds, and boundary endpoint signs. It does not use `native_decide`
-or an external proof oracle. The generic `checkedCover_covers` theorem connects
-the finite checker to coverage of every real point in `[1/2,2)`, including
-irrational points and shared cell endpoints. This covers the open interval
-needed by the mean value theorem.
+| Module | Proved source-level role |
+| --- | --- |
+| `CertificateInterval.lean` | Real inclusion for rational interval operations, division domain checks, and outward floor/ceiling rounding to `2^-128` |
+| `CertificateExponential.lean` | Exponential enclosures from mathlib's Taylor theorem; acceptance of logarithm hints only after inverse-exponential checks |
+| `CertificateSpecial.lean` | Definitions by power series, identities and derivatives of all four relative functions, including zero, and uniform polynomial error bounds |
+| `CertificateFormula.lean` | Direct and regular expressions equal the actual `1-Phi`; their derivatives equal the actual parameter derivatives, including index one |
+| `CertificateExpr.lean` | Successful interval evaluation encloses the real denotation of an expression; every analytic domain condition is checked |
+| `CertificatePrograms.lean` | Exact square-root/parameter enclosures and equality of the three generated expression programs with the actual scalar formulas |
+| `CertificateReplay.lean` | Ordinary `by decide` fields check all 362 derivative rows and four value rows against the original recorded bounds |
+| `CertificateReplayBase.lean` | Checked rows imply the corresponding actual real function/derivative enclosures |
+| `Proposition3.lean` | Both soundness predicates, strict decrease, Proposition 3, and the precise decimal bracket without extra soundness hypotheses |
 
-The two remaining analytic obligations are named explicitly:
+The executable checker uses these simplified analytic bounds:
 
-- `DerivativeSoundness f`: on every recorded closed cell, the actual real
-  derivative of `f` is at most its recorded rational upper bound.
-- `BoundarySoundness f`: the actual values of `f` at the four rational indices
-  lie in their recorded rational intervals.
+- For a rational endpoint `x` with `|x|≤8`, put `y=x/64`. Use the sum with
+  `0≤n<32` and mathlib's error `|y|^32 * 33/(32! * 32)`. Six rounded squarings
+  enclose `exp(x)`. Monotonicity then gives interval exponentials.
+- A proposed logarithm interval `[L,U]` is accepted only if the proved
+  exponential upper bound at `L` is at most the input lower bound, and the input
+  upper bound is at most the proved exponential lower bound at `U`. The positive
+  input check and inverse-exp order laws establish the logarithm enclosure.
+  Python may propose these endpoints, but cannot make an invalid hint pass.
+- Each relative-function series has coefficients of absolute value at most
+  one. Degree 96 and `|z|≤1/2` give the common tail bound `2^-96` by a geometric
+  sum. Interval Horner evaluation encloses the finite polynomial. The series
+  identities and termwise derivative theorems are proved separately, so this
+  applies to the actual functions through their removable points.
 
-The source proves conditional results
-`proposition3_of_derivativeSoundness` and
-`criticalIndex_bracket_of_boundarySoundness`. The first combines derivative
-enclosures, finite coverage, and the mean value theorem; the second combines
-boundary enclosures with the established exact sign characterization. Both
-retain their soundness premise as an explicit hypothesis. Neither premise is
-introduced as an axiom or proved for `counterexampleExcess` by this export.
+The expression language includes local bindings, which share intermediate
+values without weakening their real semantics. Division, exponential-domain,
+log-hint and series-radius failures return `none`. Every generated row carries
+a proof script that this checker accepts and its output is contained in the
+original rational enclosure. The list projection checks ensure that no original
+cell or endpoint record has been omitted or replaced.
 
-Discharging those hypotheses still requires Lean proofs of the rational interval
-operations, logarithm/exponential remainder bounds, and the regularized function
-and derivative identities. Checking rational endpoint signs alone does not show
-that they enclose the real function. The JSON is therefore not an unconditional
-Lean proof of strict decrease or of the decimal bracket.
+The final unconditional source declarations are `proposition3`,
+`counterexampleExcess_strictAnti`, and `criticalIndex_decimal_bracket`, with
+`0.87301452 < criticalIndex < 0.87301453`. Existing root existence and exact-sign
+proofs remain independent of this numerical localization. No new axiom was added.
 
-In accordance with the user's instruction, no Lean/Lake command was run. The
-generated arithmetic and bridge proofs have been statically reviewed; exporter
-synchronization and the Python certificate replay were checked separately.
-
-The existing Lean `criticalIndex` and uniqueness/failure-interval theorems remain
-independent of this calculation. The script adds externally certified decimal
-location and derivative negativity; it does not change their trust boundary.
+The remaining validation step is Lean elaboration and kernel checking, including
+execution of the finite `decide` computations. This was deliberately not run.
+Static reviews, both Python rational replays, and deterministic export checks
+do not replace that step.

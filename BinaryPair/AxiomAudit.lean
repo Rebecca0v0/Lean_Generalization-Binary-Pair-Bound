@@ -64,3 +64,14 @@ import BinaryPair
 #print axioms BinaryPair.transport_ratio_lt_center
 #print axioms BinaryPair.curvatureRatio_lt_one
 #print axioms BinaryPair.curvatureRatio_eq_one_iff_shannon_or_half
+#print axioms BinaryPair.Certificate.Interval.mem_round
+#print axioms BinaryPair.Certificate.mem_expPoint
+#print axioms BinaryPair.Certificate.mem_logHint
+#print axioms BinaryPair.Certificate.relativeFunction_error
+#print axioms BinaryPair.Certificate.hasDerivAt_counterexampleExcess_regular
+#print axioms BinaryPair.Certificate.Expr.eval_sound
+#print axioms BinaryPair.counterexampleExcess_derivativeSoundness
+#print axioms BinaryPair.counterexampleExcess_boundarySoundness
+#print axioms BinaryPair.counterexampleExcess_strictAnti
+#print axioms BinaryPair.proposition3
+#print axioms BinaryPair.criticalIndex_decimal_bracket
