@@ -6,3 +6,6 @@ import BinaryPair.Threshold
 import BinaryPair.LocalAnalysis
 import BinaryPair.ChannelCoefficient
 import BinaryPair.ShannonAsymptotic
+import BinaryPair.StrictExcess
+import BinaryPair.CurvatureBoundary
+import BinaryPair.IntervalCertificate

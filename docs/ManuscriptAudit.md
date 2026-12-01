@@ -129,8 +129,17 @@ continuity and the unique-zero conclusion; it does not use the decimal evidence.
 `ExcessOrder.lean` proves normalized excess is nonincreasing. Two zeros would
 therefore force an interval of zeros; `AnalyticExcess.lean` rules that out by
 analytic continuation on `(0,1)` and the known positive value at `1/2`.
-`Threshold.lean` then proves the exact sign threshold. Strict decrease of the
-unnormalized excess and the decimal localization remain unproved.
+`Threshold.lean` then proves the exact sign threshold. `StrictExcess.lean` further
+proves strict decrease of the unnormalized excess through the critical index,
+leaving only its nonpositive branch as a Lean proof obligation.
+
+The later exact-rational interval certificate replaces sampling for these two
+numerical claims: 362 closed rational intervals cover `[1/2,2]` and bound the
+derivative strictly below zero; point enclosures prove the tighter bracket
+`0.87301452 < criticalIndex < 0.87301453`. The removable singularity at one is
+treated by convergent series, not skipped. This calculation has been rerun and
+reviewed, but its interval evaluator and analytic remainder bounds are not yet
+proved sound in Lean. See [IntervalCertificate.md](IntervalCertificate.md).
 
 The exact radical inequality in Proposition 2 is a different matter: it
 has a short algebraic proof and is recorded in

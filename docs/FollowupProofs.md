@@ -53,11 +53,21 @@ criticalIndex < a  implies  E(a) < 0
 ```
 
 for `a∈[1/2,2]`. Consequently the proposed universal bound fails for every
-`a∈[1/2,criticalIndex)`. The decimal `0.87301` is not used or certified.
+`a∈[1/2,criticalIndex)`. No decimal approximation is used in these proofs.
 
 `proposition3_iff_strictAnti` records that the full qualitative Proposition 3
 now reduces to its still-unproved strict-decrease clause. None of the new
 crossing theorems assumes that clause.
+
+`StrictExcess.lean` strengthens the order result. The normalized excess is
+analytic on `(0,1)` and has no constant interval: otherwise the analytic identity
+theorem would equate its positive half-index value with its zero at `criticalIndex`.
+Consequently `N` is strictly decreasing on `[1/2,1)`. On the nonnegative branch,
+the positive nonincreasing factor `Psi_a(r)` preserves strict decrease of
+`E=Psi_a(r)N`. This proves strict decrease of the original excess on
+`[1/2,criticalIndex]`. Its exact sign theorem supplies comparisons across the
+root, so `proposition3_iff_strictAnti_after_critical` reduces the remaining
+obligation to `[criticalIndex,2]`.
 
 A sufficient remaining analytic inequality is
 `∂a Φa(p) > q ∂a Φa(r)` for the fixed `p,r,q` above (with the removable
@@ -65,6 +75,37 @@ index one handled separately). The composition-convexity result alone does not
 supply this absolute parameter-derivative comparison. After the zero, the
 product `E(a)=Ψa(r)N(a)` has a decreasing positive factor and a negative factor;
 monotonicity of both factors does not determine the product's derivative sign.
+
+The external exact-rational interval calculation now verifies this derivative
+inequality on all of `[1/2,2]`, including the regularized index one, and certifies
+`0.87301452 < criticalIndex < 0.87301453`. It is a complete interval calculation
+with Taylor remainder bounds, rather than point sampling. Its analytic enclosure
+lemmas and evaluator soundness have not been formalized in Lean. See
+[IntervalCertificate.md](IntervalCertificate.md) for the reproducible certificate
+and precise separation from the Lean proof layer.
+
+## Curvature and the sub-Shannon singularity
+
+`Curvature.lean` differentiates the actual real-power expression twice. Writing
+`v=log(a)/(log(2)(a-1))`, `S=p^a+(1-p)^a`, the formula is
+
+```text
+Phi_a''(p) = a v/(a-1) S^(v-2) [(v-1)(S')² + S S''],
+kappa(a) = Phi_a''(1/2) = 4 a v.
+```
+
+The center normalization is already an authorized Chen--Nair premise; the
+derivative calculation is proved here. The module proves positive center
+curvature for every `a>0`, the Shannon identity `rho_1=1`, and
+`rho_2(p)=4p(1-p)` with its unique maximum at `p=1/2`.
+
+For `0<a<1`, `CurvatureBoundary.lean` rewrites
+`rho_a(p) p^(1-a)` into an expression continuous at zero. Every remaining power
+of `p` has a positive exponent, giving the exact right-sided limit `a`. Since
+`p^(1-a)` tends to zero, the positive limit implies that `rho_a` is unbounded
+above on `(0,1)`. This supplies the whole sub-Shannon part of the classification,
+without misusing a real-valued supremum on an unbounded set. The upper bound and
+strict equality classification for `1<a<2` still require their own proof.
 
 ## Local terms and the omitted cubic contribution
 

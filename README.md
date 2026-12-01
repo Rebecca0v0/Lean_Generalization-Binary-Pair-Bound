@@ -4,7 +4,8 @@
 （Zijie Chen、Qianmian Guo、Chandra Nair）的 Lean 4 形式化源码。
 
 **状态：主要定理的证明源码已写出；按用户要求，没有运行 Lean/Lake，也没有构建或内核验证。
-这不是“全篇已通过 Lean 验证”的声明。命题 3 的连续性、唯一零点及精确失效区间已有证明源码；原始超额的全区间严格递减仍未证明。**
+这不是“全篇已通过 Lean 验证”的声明。命题 3 的连续性、唯一零点、精确失效区间及临界点之前的严格递减已有证明源码。
+全区间严格递减已有外部精确有理数区间证书，其解析包围正确性尚未在 Lean 中证明。**
 
 ## 使用的可信前提
 
@@ -46,19 +47,30 @@ Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例、Z-chan
 | 定理 3、推论 2 | `theorem3`、`corollary2` | 显式补全参数范围 |
 | 命题 3：连续性与唯一零点 | `Continuity.lean`、`AnalyticExcess.lean` | 证明源码，唯一零点位于 `(1/2,1)` |
 | 命题 3：精确失效区间 | `Threshold.lean` | `E(a)>0 ↔ a<criticalIndex`，没有小数阈值假设 |
-| 命题 3：原始超额严格递减 | `proposition3_iff_strictAnti` | **剩余未证条款，未作为公理** |
+| 命题 3：归一化超额严格递减 | `StrictExcess.lean` | 在 `[1/2,1)` 的证明源码 |
+| 命题 3：原始超额严格递减 | `counterexampleExcess_strictAnti_before_critical` | 临界点之前（含临界点）的证明源码；剩余分支由 `proposition3_iff_strictAnti_after_critical` 隔离 |
+| 命题 3：全区间导数负性与小数零点 | `scripts/certify_counterexample.py` | 362 段精确有理数区间证书；**不是 Lean 内核证明** |
+| 区间证书的 Lean 接口 | `IntervalCertificate.lean` | 有理数检查与实数区间覆盖证明源码；解析包围正确性仍是显式前提 |
 | 猜想 1 | `Conjecture1Statement` | **仅命题定义** |
-| 数值表格、优化搜索、临界指数小数 | 文稿审查记录 | 不作为形式证明 |
+| 数值表格、优化搜索 | 文稿审查记录 | 不作为形式证明 |
 | 第 V-C 节局部展开 | `LocalAnalysis.lean` | 精确三/四阶矩、Taylor 分解、Shannon 三阶导数和非零三次系数 |
 | 原文 `O(k⁴)` 断言的实际 Shannon 反例 | `ShannonAsymptotic.lean` | 余项除以 `k³` 趋于 `-27/(256 log 2)`，右侧不是 `O(k⁴)` |
 | 式 (18) 的 Shannon 例外 | `shannon_curvature_ratio` | 精确证明 `ρ₁(s)=1`，不能声称唯一取等输入 |
+| 一般参数二阶导数与中心曲率 | `Curvature.lean` | `κₐ = 4a log₂(a)/(a-1)`；所有正参数下 `κₐ>0` |
+| 式 (18) 的下半区间 | `CurvatureBoundary.lean` | 所有 `0<a<1` 的 `ρₐ(p)p^(1-a)→a`、无界性及单位界失败 |
+| 曲率上界的端点 | `curvatureRatio_one_maximum`、`curvatureRatio_two_maximum` | `a=1,2` 最大值为 1；`a=2` 唯一在均匀输入取等 |
 | 第 VI-A 节局部系数最大值 | `ChannelCoefficient.lean` | 平方差恒等式、局部界、内部信道唯一最大输入和最大值 |
 | 第 VI-A 节 KL 系数比较 | `interior_sstar_le_eta`、`interior_sstar_eq_eta_iff` | 保留 Guo 原始非退化条件 |
 | 删除非退化条件的反例 | `constantChannelExample_equality_nonunique` | 精确反例源码 |
 
 `OpenStatements.lean` 里的 `def ... : Prop` 仅描述问题，不提供该命题的证明。
 早期 `violation_below_root` 保留其显式前提；后续 `failure_below_criticalIndex` 已独立证明失效区间，
-不使用原始超额严格单调性的假设。`proposition3_iff_strictAnti` 精确隔离剩余条款。
+不使用原始超额严格单调性的假设。`proposition3_iff_strictAnti_after_critical` 将剩余条款缩小为
+`[criticalIndex,2]` 上的严格递减。
+
+外部区间计算经逐段重新计算，给出 `0.87301452 < criticalIndex < 0.87301453`，
+并覆盖整个 `[1/2,2]`（包括参数 1 的可去奇点）。其实现、余项界及与 Lean 证明之间的差距见
+[区间证书说明](docs/IntervalCertificate.md)。这个证书没有增加任何可信公理。
 
 ## 为保证陈述正确所做的修正
 
@@ -77,14 +89,18 @@ Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例、Z-chan
 
 工具链固定为 Lean `v4.19.0`，mathlib 同一版本标签。没有自动构建的 CI。
 
-本次只运行不调用 Lean 的静态检查：
+本次运行不调用 Lean 的静态检查和外部区间证书复核：
 
 ```sh
 python3 scripts/check_sources.py
+python3 scripts/certify_counterexample.py --verify docs/counterexample_certificate.json
+python3 scripts/export_interval_certificate.py --check
 ```
 
-它检查内部 import 完整性、循环依赖、证明占位符和外部公理白名单。
-**该检查不检查 Lean 语法、类型、证明项或内核正确性。**
+第一个检查内部 import 完整性、循环依赖、证明占位符和外部公理白名单；
+第二个只用整数与 `Fraction` 算术重新计算所有区间包围。
+第三个检查 Lean 中的有理数证书与 JSON 确定性导出一致。
+**这些检查不检查 Lean 语法、类型、证明项或内核正确性。**
 
 将来需要内核验证时，可以另行执行以下命令；本次没有执行：
 
