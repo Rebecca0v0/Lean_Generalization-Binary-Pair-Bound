@@ -1,26 +1,34 @@
 # Trust boundary
 
-The sole information-theoretic/analytic external assumptions are the 20
+The sole information-theoretic/analytic external assumptions are the six
 `axiom` declarations in `BinaryPair/Trusted.lean`. These are imported mathematical
 results, not a claim that corresponding Lean proofs have been checked.
 
 | Namespace and declarations | Authorized source |
 | --- | --- |
-| `ChenNair.phi_mem`, `phi_zero`, `phi_half`, `phi_symm`, `phi_strictAnti`, `phi_two`, `phi_hellinger` | [5, Lemma 1 and §III], basic properties of the explicit family |
-| `ChenNair.inv_mem`, `right_inverse`, `left_inverse` | [5, §III], inverse on the strictly decreasing branch `[0,1/2]`; ordinary inverse consequences of those properties |
 | `ChenNair.lower_transfer` | [5, Lemma 2], after complementing Ψ to Φ; normalization/order from Lemma 1 |
 | `ChenNair.upper_transfer` | [5, Lemma 4], with the same coordinate change |
-| `Guo.sstar_mem` | [4, §2], range of the distribution-dependent KL coefficient |
 | `Guo.sharp`, `sharp_eq_iff` | [4, Theorem 2.1], divided by `log 2` to express information in bits |
-| `Guo.independent_sstar`, `dsbs_sstar` | [4, §§2,3,8], the independent and symmetric specializations |
 | `Guo.z_channel` | [4, Lemma D.1], with strict input/channel hypotheses |
-| `ChenNair.phi_continuousAt_one` | [5, Remark 6], only the removable Shannon limit at index one |
 | `Guo.interior_channel` | [4, §4.2], `0<s<1`, `c>0`, `d>0`, `c+d<1` retained |
 
-The square-root and logarithm calculations, the entire finite two-atom model,
-the Hellinger identity, the scalar transfer proof, the cross-index composition,
-the main new inequalities and their equality/optimality consequences are not
-assumed. They have explicit proof scripts in this repository.
+Fourteen earlier assumptions now have proofs. The formulas for symmetry,
+normalization and the two elementary endpoints are in `Quadratic.lean`.
+`SpatialOrder.lean` proves strict decrease from strict convexity of the
+symmetrized summands (using their negatives for subunit powers).
+`Inverse.lean` obtains the range and the inverse laws by reflection,
+the intermediate value theorem and uniqueness.
+`ShannonLimit.lean` treats the removable limit via continuous divided differences.
+
+`KLRange.lean` proves data processing and the range of the explicit supremum.
+Independence gives zero directly. The DSBS formula is a consequence of the
+Shannon equality case and strict decrease on the left branch, so it still
+depends on `Guo.sharp_eq_iff`.
+
+The proof of Conjecture 1 uses no paper inputs. Its import graph excludes
+`Trusted.lean`. The index-two inverse is evaluated from the level set
+directly. The positive result for indices at least one in
+`admissible_two_iff` uses the Shannon bound and the transfer result.
 
 The lower and upper transfer axioms package complementary concavity together
 with the source paper's endpoint and order properties. They are only for the
@@ -38,8 +46,9 @@ there is no new remainder-bound or curvature premise.
 
 Ordinary Lean/mathlib foundational dependencies (for example classical choice,
 propositional extensionality and quotient soundness) are separate from these
-mathematical imports. `BinaryPair/AxiomAudit.lean` can display actual transitive
-axiom dependencies after compilation; it was not run for this delivery.
+mathematical imports. `BinaryPair/CoreAudit.lean` checks both groups against
+explicit lists using `Lean.collectAxioms`, and rejects unexpected dependencies.
+`BinaryPair/AxiomAudit.lean` prints dependencies for the full library.
 
 `IntervalCertificate.lean` contains the external certificate as rational data,
 ordinary `decide` proof scripts for finite arithmetic, and a real interval
@@ -78,12 +87,12 @@ its inverse laws require an admissible parameter and a value in `[0,1]`.
 The explicit functions are total on the real line, but no analytic property
 outside its specified interval is used.
 
-## Remaining work
+## Scope
 
-- Run elaboration and kernel checking if requested; static inspection cannot
-  replace this step.
-- The other numerical threshold tables and conjecture still require
-  their own specifications and proofs; the present `Prop` definitions do not assert them.
+The critical inner index describes a downward-closed set in the specified
+parameter interval. Attainment is conditional on nonemptiness. Computed values
+in the paper's numerical tables have no role in this argument.
+See [the counterexample derivation](Conjecture1.md).
 
 Sources: [Guo v1](https://arxiv.org/abs/2611.02392v1),
 [Chen–Nair author version](https://chandra.ie.cuhk.edu.hk/pub/papers/HC/BF-conj.pdf).

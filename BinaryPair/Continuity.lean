@@ -1,11 +1,14 @@
 import BinaryPair.OpenStatements
+import BinaryPair.ShannonLimit
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Parameter continuity and a rigorous crossing
 
-Away from the removable point alpha = 1, continuity is proved directly from
-formula (5). The one-point continuity at alpha = 1 is imported explicitly from the
-Shannon-limit statement in Chen--Nair, Remark 6.
+Away from the removable point alpha = 1, continuity follows directly from
+formula (5). At alpha = 1, `ShannonLimit.lean` proves the limit in
+Chen--Nair, Remark 6 by factoring the expression into continuous divided differences.
 No numerical estimates or monotonicity of the excess are used.
 -/
 
@@ -51,8 +54,7 @@ theorem phi_continuousAt_parameter_ne_one {a p : ℝ}
   filter_upwards [isOpen_ne.mem_nhds ha1] with b hb
   simp only [phi, if_neg hb]
 
-/-- Only the removable point is supplied by [5, Remark 6]; all other points
-are proved from the explicit formula. -/
+/-- The index dependence is continuous at every positive index, including one. -/
 theorem phi_continuousAt_parameter {a p : ℝ} (ha : 0 < a)
     (hp : p ∈ Set.Icc 0 1) : ContinuousAt (fun b : ℝ => phi b p) a := by
   by_cases ha1 : a = 1

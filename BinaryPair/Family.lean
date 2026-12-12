@@ -84,10 +84,8 @@ theorem profile_two {t : ℝ} (ht : t ∈ Set.Icc 0 1) : profile 2 t = t := by
 
 /-- The index-two inverse is the DSBS parameter used in the paper. -/
 theorem phiInv_two {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
-    phiInv 2 t = (1 - Real.sqrt t) / 2 := by
-  have h := ChenNair.left_inverse (a := 2) (by norm_num) (profile_input_mem ht)
-  change phiInv 2 (profile 2 t) = (1 - Real.sqrt t) / 2 at h
-  rwa [profile_two ht] at h
+    phiInv 2 t = (1 - Real.sqrt t) / 2 :=
+  phiInv_two_formula ht
 
 /-- The Hellinger endpoint of the sharp profile. -/
 theorem profile_hellinger {t : ℝ} (ht : t ∈ Set.Icc 0 1) :

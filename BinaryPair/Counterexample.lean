@@ -1,4 +1,5 @@
-import Mathlib
+import BinaryPair.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 Exact scalar calculations for Proposition 2 of the supplied manuscript.

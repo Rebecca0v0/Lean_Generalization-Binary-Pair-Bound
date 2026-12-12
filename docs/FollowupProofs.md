@@ -1,7 +1,7 @@
 # Follow-up proofs
 
 These are mathematical explanations of newly written Lean proof scripts.
-No Lean/Lake process was run: source review is not kernel validation.
+See the README for the build and audit targets.
 
 ## The critical index without a numerical axiom
 
@@ -29,9 +29,8 @@ The positive normalizing factor preserves signs and zeros. This statement
 alone does not show that the unnormalized excess `E` is strictly decreasing.
 
 `Continuity.lean` proves continuity directly from real powers, logarithms and
-division at every positive index other than one. At one it uses exactly the
-Shannon-limit assertion already stated in the authorized Chen–Nair reference,
-Remark 6. The positive sign at one half is the exact radical counterexample.
+division at every positive index other than one. At one, `ShannonLimit.lean` now proves
+the limit of Chen–Nair Remark 6 from differentiability and divided differences. The positive sign at one half is the exact radical counterexample.
 The negative sign at one follows from Guo's equality characterization: this
 pair is neither independent nor DSBS. The intermediate value theorem yields
 a zero strictly between one half and one.

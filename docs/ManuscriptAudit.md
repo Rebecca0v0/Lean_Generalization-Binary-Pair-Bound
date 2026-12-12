@@ -5,8 +5,8 @@ Binary Pairs*. The user authorizes treating Guo [4] and Chen--Nair [5] as truste
 mathematical inputs. That authorization does not turn new assertions in this
 manuscript, or inaccurate restatements of the references, into axioms.
 
-No Lean command, Lake command, or build was run during this audit. Source-level
-proof review is not kernel verification.
+This audit records the initial reading of the manuscript. See the README for
+the checks performed on subsequent proofs.
 
 ## Corrections used in the formalization
 
@@ -90,7 +90,7 @@ This is now represented by actual Lean proof scripts, not just this audit's
 calculation: `weakShannonRemainder_eq_entropy` ties the scalar residual to the
 concrete binary pair; `weakShannonRemainder_div_cube_tendsto` proves the limit;
 and `weakShannonRemainder_not_isBigO_fourth_right` disproves the quartic bound
-along valid channels. These source proofs have not been compiled.
+along valid channels. The proof is part of the core build target.
 
 `WeakChannel.lean` supplies the corrected general statement for arbitrary
 interior `s,c0` and every positive index: the actual entropy equals the printed
@@ -168,3 +168,10 @@ Finite searches do not prove universal bounds over all binary pairs.
 An observed largest admissible inner index also does not establish that
 the defining supremum is attained. Their logical status should remain
 separate from the proven transfer statements and the exact counterexample.
+
+A later [analytic argument](Conjecture1.md) treats Conjecture 1 using an
+asymmetric family of weak channels. It applies separately to each fixed
+index below one. The single Z-channel in Proposition 3 continues to have
+its own, smaller failure interval. `Admissibility.lean` also shows that a
+nonempty set of admissible inner indices in [1/2,2] is closed and has a
+greatest element, independently of the numerical searches.

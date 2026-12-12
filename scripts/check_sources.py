@@ -5,10 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 AUTHORIZED = {
-    "phi_mem", "phi_zero", "phi_half", "phi_symm", "phi_strictAnti",
-    "phi_two", "phi_hellinger", "inv_mem", "right_inverse", "left_inverse",
-    "lower_transfer", "upper_transfer", "sstar_mem", "sharp", "sharp_eq_iff",
-    "independent_sstar", "dsbs_sstar", "z_channel", "phi_continuousAt_one", "interior_channel",
+    "lower_transfer", "upper_transfer", "sharp", "sharp_eq_iff", "z_channel", "interior_channel",
 }
 
 
@@ -64,6 +61,13 @@ def visit(module, active, done):
 
 for module in graph:
     visit(module, set(), set())
+
+# These proofs are meant to depend only on the concrete definitions and mathlib.
+for module in ["BinaryPair.Conjecture", "BinaryPair.KLRange", "BinaryPair.Inverse",
+               "BinaryPair.ShannonLimit"]:
+    dependencies = set()
+    visit(module, set(), dependencies)
+    assert "BinaryPair.Trusted" not in dependencies, f"Unexpected paper assumption import in {module}"
 print(f"Static audit passed: {len(files)} Lean files, "
       f"{sum(counts.values())} theorem/lemma declarations, {len(axioms)} authorized external axioms.")
-print("No Lean or Lake process was executed. Elaboration and kernel validity remain unverified.")
+print("This static check does not run Lean or verify proof terms.")

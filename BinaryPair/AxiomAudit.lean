@@ -1,6 +1,6 @@
 import BinaryPair
 
-/-! Optional kernel audit commands. Not run as part of this delivery. -/
+/-! Axiom reports for the complete library, including the interval certificates. -/
 #print axioms BinaryPair.TransferMap.transfer
 #print axioms BinaryPair.Pair.hellinger_identity
 #print axioms BinaryPair.extended_transfer
@@ -9,6 +9,24 @@ import BinaryPair
 #print axioms BinaryPair.sharp_maximum
 #print axioms BinaryPair.variance_bound
 #print axioms BinaryPair.variance_eq_iff
+#print axioms BinaryPair.Pair.chiSquare_eq_variance_div
+#print axioms BinaryPair.Pair.chiSquare_eq_localCoefficient
+#print axioms BinaryPair.Pair.chiSquare_eq_zero_iff
+#print axioms BinaryPair.chiSquare_bound
+#print axioms BinaryPair.chiSquare_eq_iff
+#print axioms BinaryPair.weighted_chiSquare_maximum
+#print axioms BinaryPair.bernoulliKL_data_processing
+#print axioms BinaryPair.sstar_mem_formula
+#print axioms BinaryPair.ChenNair.phi_continuousAt_one
+#print axioms BinaryPair.ChenNair.right_inverse
+#print axioms BinaryPair.AsymmetricChannel.sstar_bounds
+#print axioms BinaryPair.phi_fourth_expansion
+#print axioms BinaryPair.AsymmetricChannel.eventually_violation
+#print axioms BinaryPair.conjecture1
+#print axioms BinaryPair.admissible_two_iff
+#print axioms BinaryPair.criticalBeta_mono
+#print axioms BinaryPair.criticalBeta_isGreatest
+#print axioms BinaryPair.criticalBeta_eq_two_iff
 #print axioms BinaryPair.theorem2
 #print axioms BinaryPair.eta_optimal
 #print axioms BinaryPair.theorem3

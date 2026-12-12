@@ -1,5 +1,7 @@
 import BinaryPair.Continuity
 import BinaryPair.ExcessOrder
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # An exact unique crossing
@@ -31,36 +33,33 @@ theorem phi_analyticAt_parameter_ne_one {a p : ℝ}
   have hp'_pos : 0 < 1 - p := by
     have hlt : p < 1 := lt_of_le_of_ne hp.2 hp1
     linarith
-  have hp_an : AnalyticAt ℝ (fun b : ℝ => Real.rpow p b) a := by
-    have h : AnalyticAt ℝ (fun b : ℝ => Real.exp (Real.log p * b)) a :=
-      ((analyticAt_const (v := Real.log p)).mul analyticAt_id).rexp
-    simpa only [Real.rpow_def_of_pos hp_pos] using h
-  have hp'_an : AnalyticAt ℝ (fun b : ℝ => Real.rpow (1 - p) b) a := by
-    have h : AnalyticAt ℝ (fun b : ℝ => Real.exp (Real.log (1 - p) * b)) a :=
-      ((analyticAt_const (v := Real.log (1 - p))).mul analyticAt_id).rexp
-    simpa only [Real.rpow_def_of_pos hp'_pos] using h
+  have hlog {x : ℝ} (hx : 0 < x) : AnalyticAt ℝ Real.log x :=
+    ContDiffAt.analyticAt (Real.contDiffAt_log.2 hx.ne')
+  have hpow {x : ℝ} (hx : 0 < x) : AnalyticAt ℝ (fun b : ℝ => x ^ b) a := by
+    simp only [Real.rpow_def_of_pos hx]
+    exact ((analyticAt_const (v := Real.log x)).fun_mul analyticAt_id).rexp'
   have hsum_pos : 0 < Real.rpow p a + Real.rpow (1 - p) a :=
     add_pos (Real.rpow_pos_of_pos hp_pos _) (Real.rpow_pos_of_pos hp'_pos _)
   have hexponent : AnalyticAt ℝ
       (fun b : ℝ => (Real.log b / Real.log 2) / (b - 1)) a :=
-    ((analyticAt_log ha).fun_div analyticAt_const
+    ((hlog ha).fun_div analyticAt_const
       (ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2)))).fun_div
       (analyticAt_id.sub analyticAt_const) (sub_ne_zero.mpr ha1)
   have hpower : AnalyticAt ℝ
       (fun b : ℝ => Real.rpow (Real.rpow p b + Real.rpow (1 - p) b)
         ((Real.log b / Real.log 2) / (b - 1))) a := by
-    have he := (((hp_an.add hp'_an).log hsum_pos).mul hexponent).rexp
-    apply he.congr
+    have hsum := (hpow hp_pos).fun_add (hpow hp'_pos)
+    apply (((hlog hsum_pos).comp' hsum).fun_mul hexponent).rexp'.congr
     filter_upwards with b
-    rw [Real.rpow_def_of_pos
-      (add_pos (Real.rpow_pos_of_pos hp_pos b) (Real.rpow_pos_of_pos hp'_pos b))]
+    exact (Real.rpow_def_of_pos
+      (add_pos (Real.rpow_pos_of_pos hp_pos b) (Real.rpow_pos_of_pos hp'_pos b)) _).symm
   have hformula : AnalyticAt ℝ
       (fun b : ℝ => 1 - b / (1 - b) *
         (Real.rpow (Real.rpow p b + Real.rpow (1 - p) b)
           ((Real.log b / Real.log 2) / (b - 1)) - 1)) a :=
-    analyticAt_const.sub
-      ((analyticAt_id.fun_div (analyticAt_const.sub analyticAt_id)
-        (by intro h; apply ha1; linarith)).mul (hpower.sub analyticAt_const))
+    analyticAt_const.fun_sub
+      ((analyticAt_id.fun_div (analyticAt_const.fun_sub analyticAt_id)
+        (sub_ne_zero.mpr ha1.symm)).fun_mul (hpower.fun_sub analyticAt_const))
   apply hformula.congr
   filter_upwards [isOpen_ne.mem_nhds ha1] with b hb
   simp only [phi, if_neg hb]

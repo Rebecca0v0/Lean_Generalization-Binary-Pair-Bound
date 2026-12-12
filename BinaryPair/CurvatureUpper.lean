@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Convex.Deriv
 import BinaryPair.CurvatureTaylor
 import BinaryPair.Family
 
@@ -68,8 +69,8 @@ theorem transport_increment_le_center {a x y : ℝ}
     have : x < y := lt_of_le_of_ne hxy hxy_eq
     exact lt_of_le_of_lt hx.1 this
   have hprob : ∀ᶠ p : ℝ in 𝓝[<] (1 / 2 : ℝ), p ∈ Set.Ioo (0 : ℝ) 1 :=
-    (Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)
-      (by norm_num : (1 / 2 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
+    nhdsWithin_le_nhds (Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)
+      (by norm_num : (1 / 2 : ℝ) < 1))
   have hzero : Tendsto (phi 1) (𝓝[<] (1 / 2 : ℝ)) (𝓝 0) := by
     have h := (hasDerivAt_phi_one
       (show (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 by norm_num)).continuousAt.tendsto
@@ -82,13 +83,13 @@ theorem transport_increment_le_center {a x y : ℝ}
       (nhdsLT_le_nhdsNE (1 / 2 : ℝ))).mul_const (y - x)
   apply le_of_tendsto hlim
   filter_upwards [hprob, self_mem_nhdsWithin,
-    hzero.eventually (Iio_mem_nhds hy0)] with p hp hp_half hpy
+    hzero.eventually_lt_const hy0] with p hp hp_half hpy
   have hp0 : 0 < phi 1 p := by
     have h := ChenNair.phi_strictAnti (by norm_num : (0 : ℝ) < 1)
-      (show p ∈ Set.Icc (0 : ℝ) (1 / 2) from ⟨hp.1.le, hp_half.le⟩)
+      (show p ∈ Set.Icc (0 : ℝ) (1 / 2) from ⟨hp.1.le, le_of_lt hp_half⟩)
       (show (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) (1 / 2) by norm_num) hp_half
     simpa only [ChenNair.phi_half (by norm_num : (0 : ℝ) < 1)] using h
-  have h := hF.increment_le_ratio hx hy hxy hp0 hpy.le
+  have h := hF.increment_le_ratio hx hy hxy hp0 (le_of_lt hpy)
   rwa [transport_phi (by norm_num : (0 : ℝ) < 1) ha0 ⟨hp.1.le, hp.2.le⟩] at h
 
 /-- In particular, the transport graph lies below its centered tangent. -/
@@ -195,11 +196,11 @@ theorem curvature_le_of_transport_increment {a p L z : ℝ} {D : Set ℝ}
     (nhdsGT_le_nhdsNE p)
   have hnonneg : 0 ≤ L * deriv (deriv (phi 1)) p - deriv (deriv (phi a)) p := by
     apply le_of_tendsto hlim
-    filter_upwards [(hDo.mem_nhds hp).filter_mono nhdsWithin_le_nhds,
+    filter_upwards [mem_nhdsWithin_of_mem_nhds (hDo.mem_nhds hp),
       self_mem_nhdsWithin] with q hq hpq
     rw [slope_def_field]
-    exact div_nonneg (sub_nonneg.mpr (hG'mono hp hq hpq.le))
-      (sub_nonneg.mpr hpq.le)
+    exact div_nonneg (sub_nonneg.mpr (hG'mono hp hq (le_of_lt hpq)))
+      (sub_nonneg.mpr (le_of_lt hpq))
   linarith
 
 /-- The actual second-derivative bound throughout the upper index range. -/

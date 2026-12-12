@@ -126,7 +126,7 @@ private lemma littleO_square_along_linear_displacement {r g : ℝ → ℝ} {s l 
       (Asymptotics.isBigO_refl (fun k : ℝ => k) (𝓝 0)).mul (hg.isBigO_one ℝ)
   have hcomp : Asymptotics.IsLittleO (𝓝 (0 : ℝ))
       (fun k => r (s + k * g k)) (fun k => (k * g k) ^ 2) := by
-    simpa only [Function.comp_apply, add_sub_cancel_left] using hr.comp_tendsto hin
+    simpa only [Function.comp_def, add_sub_cancel_left] using hr.comp_tendsto hin
   exact hcomp.trans_isBigO (hdisp.pow 2)
 
 lemma error_isLittleO (W : WeakChannel) (a : ℝ) :
@@ -179,7 +179,7 @@ lemma entropy_of_mem (W : WeakChannel) (a k : ℝ) (hk : k ∈ Set.Icc (0 : ℝ)
 lemma entropy_eventuallyEq (W : WeakChannel) (a : ℝ) :
     W.entropy a =ᶠ[𝓝[>] (0 : ℝ)] (fun k => W.coefficient a k * k ^ 2 + W.error a k) := by
   have h1 : ∀ᶠ k : ℝ in 𝓝[>] 0, k < 1 :=
-    (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
+    (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
   filter_upwards [self_mem_nhdsWithin, h1] with k hk0 hk1
   have hk : k ∈ Set.Icc (0 : ℝ) 1 := ⟨le_of_lt hk0, le_of_lt hk1⟩
   rw [W.entropy_of_mem a k hk]

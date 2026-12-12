@@ -1,4 +1,4 @@
-import Mathlib
+import BinaryPair.Basic
 
 /-! Concrete binary channels, including deterministic inputs and zero output masses.
 All real divisions use Lean's total convention; posterior values on null events

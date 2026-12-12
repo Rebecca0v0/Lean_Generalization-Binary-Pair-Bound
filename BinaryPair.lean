@@ -1,15 +1,3 @@
-import BinaryPair.Main
-import BinaryPair.Endpoints
-import BinaryPair.Examples
-import BinaryPair.OpenStatements
-import BinaryPair.Threshold
-import BinaryPair.LocalAnalysis
-import BinaryPair.ChannelCoefficient
-import BinaryPair.ShannonAsymptotic
-import BinaryPair.StrictExcess
-import BinaryPair.CurvatureBoundary
+import BinaryPair.Core
 import BinaryPair.IntervalCertificate
-import BinaryPair.CurvatureTaylor
-import BinaryPair.CurvatureClassification
-import BinaryPair.WeakChannel
 import BinaryPair.Proposition3

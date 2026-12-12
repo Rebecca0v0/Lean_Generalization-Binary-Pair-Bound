@@ -1,4 +1,5 @@
-import Mathlib
+import BinaryPair.Basic
+import Mathlib.Analysis.Convex.Function
 
 /-!
 # The scalar transfer argument
@@ -38,7 +39,11 @@ structure TransferMap (F : ℝ → ℝ) : Prop where
 
 namespace TransferMap
 
-variable {F G : ℝ → ℝ} (hF : TransferMap F)
+variable {F G : ℝ → ℝ}
+
+section
+variable (hF : TransferMap F)
+include hF
 
 theorem range {x : ℝ} (hx : UnitInterval x) : UnitInterval (F x) := by
   constructor
@@ -143,6 +148,8 @@ theorem source_eq_of_eq {w u v x y : ℝ} (hw : UnitInterval w)
   · have hstrict := hF.transfer_strict hw hu hv hx hy hlt
     linarith
   · exact he
+
+end
 
 /-- Composition supplies the cross case in extended concavity (Lemma 5). -/
 theorem comp (hG : TransferMap G) (hF : TransferMap F) : TransferMap (G ∘ F) where

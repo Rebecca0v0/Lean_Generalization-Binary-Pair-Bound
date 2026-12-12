@@ -6,7 +6,7 @@ import BinaryPair.Examples
 These are propositions (definitions), NOT axioms. Merely importing this file
 does not supply their proofs. The full Proposition 3, including raw strict
 decrease and its decimal root bracket, is proved in later modules culminating
-in `Proposition3.lean`. Conjecture 1 remains open.
+in `Proposition3.lean`. Conjecture 1 is handled separately in `Conjecture.lean`.
 -/
 namespace BinaryPair
 
@@ -19,10 +19,6 @@ def Proposition3Statement : Prop :=
   ContinuousOn counterexampleExcess (Set.Icc (1 / 2) 2) ∧
   StrictAntiOn counterexampleExcess (Set.Icc (1 / 2) 2) ∧
   ∃! a : ℝ, a ∈ Set.Icc (1 / 2) 2 ∧ counterexampleExcess a = 0
-
-/-- Conjecture 1 is deliberately not asserted as a theorem. -/
-def Conjecture1Statement : Prop :=
-  ∀ a ∈ Set.Ico (1 / 2 : ℝ) 1, ¬ Admissible a 2
 
 /-- What the strict-decrease assertion would imply below a certified root.
 The strict-order premise is visible in this reusable theorem's type. -/

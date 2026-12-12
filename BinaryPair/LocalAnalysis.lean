@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import BinaryPair.Model
 import BinaryPair.Functions
 
@@ -307,7 +309,7 @@ theorem hasDerivAt_phi_one {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (phi 1) (shannonFirst s) s := by
   have hs0 : s ≠ 0 := ne_of_gt hs.1
   have hs1 : 1 - s ≠ 0 := ne_of_gt (sub_pos.mpr hs.2)
-  have hx := hasDerivAt_id s
+  have hx := hasDerivAt_id' s
   have hy := (hasDerivAt_const s (1 : ℝ)).sub hx
   have hterm := (hx.mul (Real.hasDerivAt_log hs0)).add (hy.mul (hy.log hs1))
   have h := (hasDerivAt_const s (1 : ℝ)).add (hterm.div_const (Real.log 2))
@@ -326,7 +328,7 @@ theorem hasDerivAt_shannonFirst {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt shannonFirst (shannonSecond s) s := by
   have hs0 : s ≠ 0 := ne_of_gt hs.1
   have hs1 : 1 - s ≠ 0 := ne_of_gt (sub_pos.mpr hs.2)
-  have hy := (hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id s)
+  have hy := (hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id' s)
   have h := ((Real.hasDerivAt_log hs0).sub (hy.log hs1)).div_const (Real.log 2)
   change HasDerivAt shannonFirst _ s at h
   convert h using 1 <;> simp only [shannonSecond] <;>
@@ -336,8 +338,8 @@ theorem hasDerivAt_shannonSecond {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt shannonSecond (shannonThird s) s := by
   have hs0 : s ≠ 0 := ne_of_gt hs.1
   have hs1 : 1 - s ≠ 0 := ne_of_gt (sub_pos.mpr hs.2)
-  have hy := (hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id s)
-  have hden := ((hasDerivAt_id s).mul hy).mul_const (Real.log 2)
+  have hy := (hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id' s)
+  have hden := ((hasDerivAt_id' s).mul hy).mul_const (Real.log 2)
   have hd : s * (1 - s) * Real.log 2 ≠ 0 :=
     mul_ne_zero (mul_ne_zero hs0 hs1) log_two_ne_zero
   have h := (hasDerivAt_const s (1 : ℝ)).div hden hd
@@ -393,8 +395,8 @@ theorem shannon_cubic_coefficient_ne_zero :
   rw [shannon_cubic_coefficient]
   exact div_ne_zero (by norm_num) (mul_ne_zero (by norm_num) log_two_ne_zero)
 
-/-- The Shannon function is smooth on the interior probability interval. -/
-theorem contDiffOn_phi_one (n : ℕ) :
+/-- The Shannon function is smooth on the interior, up to analytic order. -/
+theorem contDiffOn_phi_one_order (n : WithTop ℕ∞) :
     ContDiffOn ℝ n (phi 1) (Set.Ioo (0 : ℝ) 1) := by
   have hphi : phi 1 = (fun p : ℝ =>
       1 + (p * Real.log p + (1 - p) * Real.log (1 - p)) / Real.log 2) := by
@@ -409,7 +411,12 @@ theorem contDiffOn_phi_one (n : ℕ) :
   have hly := hy.log (fun p hp => ne_of_gt (sub_pos.mpr hp.2))
   exact contDiffOn_const.add (((hx.mul hlx).add (hy.mul hly)).div_const (Real.log 2))
 
-private lemma iteratedDerivWithin_open_eq (f : ℝ → ℝ) (n : ℕ)
+theorem contDiffOn_phi_one (n : ℕ) :
+    ContDiffOn ℝ n (phi 1) (Set.Ioo (0 : ℝ) 1) :=
+  contDiffOn_phi_one_order n
+
+/-- On an open set the derivatives in the Taylor polynomial are ordinary derivatives. -/
+lemma iteratedDerivWithin_open_eq (f : ℝ → ℝ) (n : ℕ)
     {S : Set ℝ} (hS : IsOpen S) {s : ℝ} (hs : s ∈ S) :
     iteratedDerivWithin n f S s = iteratedDeriv n f s := by
   induction n generalizing s with

@@ -23,7 +23,7 @@ theorem curvatureRatio_scaled {a p : ℝ} (ha0 : 0 < a) (ha : a ≠ 1)
   have hpa := ne_of_gt (Real.rpow_pos_of_pos hp.1 a)
   rw [curvatureRatio_formula ha0 ha hp]
   unfold scaledCurvature
-  simp only [Real.rpow_sub hp.1 a 1, Real.rpow_sub hp.1 a 2,
+  simp only [Real.rpow_eq_pow, Real.rpow_sub hp.1 a 1, Real.rpow_sub hp.1 a 2,
     Real.rpow_sub (sub_pos.mpr hp.2) a 1,
     Real.rpow_sub (sub_pos.mpr hp.2) a 2,
     Real.rpow_sub hp.1 1 a, Real.rpow_sub hp.1 2 a,
@@ -74,7 +74,7 @@ theorem curvatureRatio_scaled_tendsto {a : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 1)
   rw [scaledCurvature_zero ha] at h
   apply Tendsto.congr' ?_ h
   have hlt : ∀ᶠ p : ℝ in 𝓝[>] 0, p < 1 :=
-    (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
+    (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
   filter_upwards [self_mem_nhdsWithin, hlt] with p hp0 hp1
   exact (curvatureRatio_scaled ha.1 (ne_of_lt ha.2) ⟨hp0, hp1⟩).symm
 
@@ -84,22 +84,21 @@ theorem curvatureRatio_unbounded {a : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 1) (M :
     ∃ p ∈ Set.Ioo (0 : ℝ) 1, M < curvatureRatio a p := by
   have hevent : ∀ᶠ p : ℝ in 𝓝[>] 0,
       a / 2 < curvatureRatio a p * Real.rpow p (1 - a) :=
-    (curvatureRatio_scaled_tendsto ha).eventually
-      (Ioi_mem_nhds (by linarith [ha.1] : a / 2 < a))
+    (curvatureRatio_scaled_tendsto ha).eventually_const_lt (by linarith [ha.1] : a / 2 < a)
   have hpPow : Tendsto (fun p : ℝ => Real.rpow p (1 - a))
       (𝓝[>] 0) (𝓝 0) := by
     have h := (Real.continuousAt_rpow_const 0 (1 - a)
       (Or.inr (by linarith [ha.2]))).tendsto.mono_left
       (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
-    simpa only [Real.zero_rpow (by linarith [ha.2] : 1 - a ≠ 0)] using h
+    simpa only [Real.rpow_eq_pow, Real.zero_rpow (by linarith [ha.2] : 1 - a ≠ 0)] using h
   have hM : 0 < max M 1 := lt_of_lt_of_le (by norm_num) (le_max_right M 1)
   have hsmall : ∀ᶠ p : ℝ in 𝓝[>] 0,
       Real.rpow p (1 - a) < a / (2 * max M 1) :=
-    hpPow.eventually (Iio_mem_nhds (div_pos ha.1 (mul_pos (by norm_num) hM)))
+    hpPow.eventually_lt_const (div_pos ha.1 (mul_pos (by norm_num) hM))
   have hlt : ∀ᶠ p : ℝ in 𝓝[>] 0, p < 1 :=
-    (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
+    (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
   obtain ⟨p, hp0, hp1, hlarge, hpow⟩ :=
-    (self_mem_nhdsWithin.and (hlt.and (hevent.and hsmall))).exists
+    (eventually_mem_nhdsWithin.and (hlt.and (hevent.and hsmall))).exists
   have hpPos : 0 < Real.rpow p (1 - a) := Real.rpow_pos_of_pos hp0 _
   refine ⟨p, ⟨hp0, hp1⟩, ?_⟩
   have hbound : max M 1 * Real.rpow p (1 - a) < a / 2 := by

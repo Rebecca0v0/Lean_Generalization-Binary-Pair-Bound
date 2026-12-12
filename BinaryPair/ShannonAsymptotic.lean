@@ -59,7 +59,7 @@ lemma littleO_cube_along_linear_displacement {r g : ℝ → ℝ} {s l : ℝ}
       (Asymptotics.isBigO_refl (fun k : ℝ => k) (𝓝 0)).mul (hg.isBigO_one ℝ)
   have hcomp' : Asymptotics.IsLittleO (𝓝 (0 : ℝ))
       (fun k => r (s + k * g k)) (fun k => (k * g k) ^ 3) := by
-    simpa only [Function.comp_apply, add_sub_cancel_left] using hcomp
+    simpa only [Function.comp_def, add_sub_cancel_left] using hcomp
   exact hcomp'.trans_isBigO (hdisp.pow 3)
 
 /-- The actual Shannon Taylor residual at the fixed input 1/4. -/
@@ -182,7 +182,7 @@ theorem weakShannonRemainder_div_cube_tendsto :
         (𝓝 (shannonThird (1 / 4) / 6)) := tendsto_const_nhds
     simpa only [shannon_limit_constant] using hconst.mul weakCubicCoefficient_tendsto
   have he := weakShannonError_isLittleO.tendsto_div_nhds_zero
-  have hs := (hc.mono_left nhdsWithin_le_nhds).add (he.mono_left nhdsWithin_le_nhds)
+  have hs := (hc.add he).mono_left (nhdsWithin_le_nhds : 𝓝[≠] (0 : ℝ) ≤ 𝓝 0)
   have heq : (fun k : ℝ => shannonThird (1 / 4) / 6 * weakCubicCoefficient k +
       weakShannonError k / k ^ 3) =ᶠ[𝓝[≠] 0]
         (fun k => weakShannonRemainder k / k ^ 3) := by
@@ -245,7 +245,7 @@ def weakShannonActualRemainder (k : ℝ) : ℝ :=
 lemma weakShannonActualRemainder_eventuallyEq :
     weakShannonActualRemainder =ᶠ[𝓝[>] (0 : ℝ)] weakShannonRemainder := by
   have h1 : ∀ᶠ k : ℝ in 𝓝[>] 0, k < 1 :=
-    (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
+    (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
   filter_upwards [self_mem_nhdsWithin, h1] with k hk0 hk1
   have hk : k ∈ Set.Icc (0 : ℝ) 1 := ⟨le_of_lt hk0, le_of_lt hk1⟩
   simp only [weakShannonActualRemainder, dif_pos hk]

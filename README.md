@@ -3,23 +3,31 @@
 对所提供的五页论文 *Sharp Rényi Φ-Entropy Bounds for Binary Pairs*
 （Zijie Chen、Qianmian Guo、Chandra Nair）的 Lean 4 形式化源码。
 
-**状态：主要定理的证明源码已写出；按用户要求，没有运行 Lean/Lake，也没有构建或内核验证。
-这不是“全篇已通过 Lean 验证”的声明。命题 3 的连续性、全区间严格递减、唯一零点及八位小数区间界已补齐证明源码。
-区间算法的解析正确性已接到实际函数和导数；最终定理不再要求额外的证书 soundness 前提。**
+**验证状态**　当前版本已通过源码静态检查和 Python 区间复核，Lean 内核验证尚未完成。
+
+本轮的重点是**猜想 1**。对每个固定的 `1/2 ≤ α < 1`，沿同一条非对称弱信道路径，
+所有充分小的正参数都给出反例。结合定理 1，论文范围内有 **`S(α,2) ↔ 1 ≤ α`**。
+证明使用全输入区间上的 KL 商界和中心四阶展开，详见[数学推导与代码对应](docs/Conjecture1.md)。
+
+[核心模块](BinaryPair/Core.lean) 与[完整入口](BinaryPair.lean) 分开构建。
+命题 3 的原始超额全区间严格递减与八位小数界依赖后者的数值证书。
+构建和检查范围见[项目与检查](#项目与检查)。
 
 ## 使用的可信前提
 
-按用户授权，仅把以下两篇文献的结果作为外部数学假设，不重新形式化它们的证明：
+外部数学假设来自以下两篇文献：
 
 1. Q. Guo, [A Sharp Mutual Information Bound for Binary Pairs](https://arxiv.org/abs/2611.02392v1), 2026。
 2. Z. Chen and C. Nair, [On the Optimality of Dictator Functions and Isoperimetric Inequalities on Boolean Hypercubes](https://chandra.ie.cuhk.edu.hk/pub/papers/HC/BF-conj.pdf), ISIT 2024，extended author version。
 
-全部外部假设集中在 [`BinaryPair/Trusted.lean`](BinaryPair/Trusted.lean)，共 20 个声明。
-Chen–Nair 的归一化、对称性、区间范围、逆函数约定和两段复合凸性采用等价的 Φ 坐标包装；
-跨越参数 1 的拼接、Jensen 转移、不等式和取等推导在本项目证明。
-Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例、Z-channel 公式和带原始条件的内部信道比较显式列出。
-原有连续性证明在参数 1 处使用 Chen–Nair Remark 6；新增证书公式层还通过幂级数直接证明了该处的可微性。
-没有把本文的主定理、Hellinger 恒等式、反例或命题 3 作为公理。
+全部外部假设集中在 [Trusted.lean](BinaryPair/Trusted.lean)，由 20 个减至 6 个。
+Chen–Nair 的两段复合性质各保留一条。Guo 的 Shannon 锐界、取等条件、Z 信道公式和
+带原始非退化条件的内部信道比较各保留一条。
+归一化、对称性、严格单调性、逆函数、Shannon 极限、KL 数据处理及系数范围均已写出直接证明。
+DSBS 的 KL 系数由 Shannon 取等条件推出。
+
+猜想 1 的证明入口 [Conjecture.lean](BinaryPair/Conjecture.lean) 只依赖具体定义和 mathlib。
+[CoreAudit.lean](BinaryPair/CoreAudit.lean) 检查传递依赖，区分 Lean 基础公理与上述文献假设。
 
 `phi`、`phiInv`、`bernoulliKL`、`Pair.sstar` 均有具体数学定义，
 没有用一个未解释的符号替代原来的熵或收缩系数。
@@ -27,18 +35,21 @@ Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例、Z-chan
 
 ## 论文与代码对应
 
-以下“证明”指已经写出证明项的源码，尚未通过编译验证。
+下表列出各项证明的入口。数值证书与核心证明分开检查。
 
 | 论文内容 | 源码入口 | 状态 |
 | --- | --- | --- |
 | 二元信道、后验、期望、方差 | `Model.lean` | 包括确定输入和零概率输出 |
-| 式 (3)、(5)、(9) 的函数 | `Functions.lean`、`Trusted.lean` | 具体定义 |
-| 引理 1 与原文两段复合性质 | `Trusted.lean` | 授权的外部假设 |
+| 式 (3)、(5)、(9) 的函数 | `Functions.lean`、`Definitions.lean` | 具体定义 |
+| 引理 1、逆函数和参数 1 的可去奇点 | `Quadratic.lean`、`SpatialOrder.lean`、`Inverse.lean`、`ShannonLimit.lean` | 从具体定义推导 |
+| KL 系数取值范围 | `bernoulliKL_data_processing`、`sstar_mem_formula` | 包括零概率输出 |
+| 原文两段复合性质 | `Trusted.lean` | 文献假设 |
 | 引理 2：凹性、弦界、次可加性 | `Transfer.lean`、`Family.lean` | 证明源码 |
 | 命题 1：Shannon、方差、Hellinger 端点 | `Main.lean`、`Endpoints.lean` | 证明源码 |
 | 定理 1 及全部取等条件 | `theorem1`、`theorem1_eq_iff` | 证明源码 |
 | 式 (13) 的达到最大值 | `sharp_maximum` | `IsGreatest`，包括区间端点 |
-| 推论 1：后验方差界、取等及有理式 | `variance_bound`、`variance_eq_iff`、`Endpoints.lean` | 证明源码；χ² 的独立定义未展开 |
+| 推论 1：后验方差界、取等及有理式 | `variance_bound`、`variance_eq_iff`、`Endpoints.lean` | 证明源码 |
+| 推论 1 的 χ² 表述 | `ChiSquare.lean` | 四格 Pearson 散度、方差与局部系数恒等式、锐界及取等条件 |
 | 引理 3、命题 2 | `Examples.lean`、`Counterexample.lean` | 精确根式和对数反例 |
 | 引理 4 | `Hellinger.lean`、`lemma4` | 不增加可信假设的代数证明 |
 | 引理 5 | `extended_transfer` | 从两段结果证明跨段拼接 |
@@ -51,7 +62,8 @@ Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例、Z-chan
 | 命题 3：原始超额全区间严格递减 | `counterexampleExcess_strictAnti`、`proposition3` | 无额外 soundness 前提的证明源码 |
 | 命题 3：小数零点 | `criticalIndex_decimal_bracket` | `0.87301452 < criticalIndex < 0.87301453` 的证明源码 |
 | 区间证书的解析正确性 | `CertificateInterval.lean` 至 `CertificateReplay.lean` | 运算舍入、幂级数、指数余项、对数检查、真实函数导数及 362 段重放的完整源码链 |
-| 猜想 1 | `Conjecture1Statement` | **仅命题定义** |
+| 猜想 1 | `AsymmetricChannel.eventually_violation`、`conjecture1` | 整个 `[1/2,1)` 的反例族 |
+| 式 (24) 的临界内指数 | `Admissibility.lean` | 非空可行集取到最大值，βc 非递减，且 βc = 2 当且仅当 α ≥ 1 |
 | 数值表格、优化搜索 | 文稿审查记录 | 不作为形式证明 |
 | 第 V-C 节局部展开 | `LocalAnalysis.lean` | 精确三/四阶矩、Taylor 分解、Shannon 三阶导数和非零三次系数 |
 | 一般弱信道的实际二阶展开 | `WeakChannel.lean` | 任意内部 `s,c₀`，实际熵为精确 `q(k)` 二次项加 `o(k²)`；给出熵除以 `k²` 的极限 |
@@ -67,7 +79,7 @@ Guo 的 KL 系数范围、锐界及其取等条件、独立/DSBS 特例、Z-chan
 | 第 VI-A 节 KL 系数比较 | `interior_sstar_le_eta`、`interior_sstar_eq_eta_iff` | 保留 Guo 原始非退化条件 |
 | 删除非退化条件的反例 | `constantChannelExample_equality_nonunique` | 精确反例源码 |
 
-`OpenStatements.lean` 里的 `def ... : Prop` 仅描述问题，不提供该命题的证明。
+`Definitions.lean` 中的 `Conjecture1Statement` 在 `Conjecture.lean` 中证明。
 早期 `violation_below_root` 保留其显式前提；后续 `failure_below_criticalIndex` 已独立证明失效区间，
 不使用原始超额严格单调性的假设。`Proposition3.lean` 则通过经过解析证明的区间求值器，
 补齐整个 `[1/2,2]` 上的严格递减。
@@ -94,7 +106,7 @@ Python 输出和 JSON 都不作为公理。解析论证和重现方法见
 
 工具链固定为 Lean `v4.19.0`，mathlib 同一版本标签。没有自动构建的 CI。
 
-本次运行不调用 Lean 的静态检查和外部区间证书复核：
+静态检查和外部区间证书复核可独立运行：
 
 ```sh
 python3 scripts/check_sources.py
@@ -109,14 +121,18 @@ python3 scripts/export_analytic_certificate.py --check
 第四个重放新的解析检查算法，并核对程序及带证明字段的数据导出一致。
 **这些检查不检查 Lean 语法、类型、证明项或内核正确性。**
 
-将来需要内核验证时，可以另行执行以下命令；本次没有执行：
+依赖版本记录在 `lake-manifest.json`。可按需要选择构建目标。
+`lake exe cache get` 为可选的 mathlib 加速步骤，无法获取预编译缓存时 Lake 可从源码构建。
 
 ```sh
-lake update
-lake exe cache get
+lake build BinaryPair.Conjecture
+lake build BinaryPair.Core
+lake env lean BinaryPair/CoreAudit.lean
+```
+
+以下命令还会检查完整的区间证书路径，耗时可能显著增加。
+
+```sh
 lake build
 lake env lean BinaryPair/AxiomAudit.lean
 ```
-
-`AxiomAudit.lean` 提供各主结论的 `#print axioms` 命令，便于核查实际依赖。
-未生成依赖锁文件或声称已成功编译。

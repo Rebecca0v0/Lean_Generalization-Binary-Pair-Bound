@@ -1,11 +1,13 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import BinaryPair.LocalAnalysis
-import BinaryPair.Trusted
+import BinaryPair.Quadratic
+import BinaryPair.SpatialContinuity
 
 /-!
 # Curvature of the actual Rényi Φ family
 
 The derivatives are derived from the explicit real-power formula, not assumed.
-At the center, the authorized normalization Φα(1/2)=0 simplifies the real power
+At the center, the normalization Φα(1/2)=0 simplifies the real power
 and gives κ_α = 4α log₂(α)/(α-1), with κ₁ = 4/log 2.
 -/
 namespace BinaryPair
@@ -13,7 +15,6 @@ noncomputable section
 open Filter
 open scoped Topology
 
-def renyiExponent (a : ℝ) : ℝ := (Real.log a / Real.log 2) / (a - 1)
 def renyiSum (a p : ℝ) : ℝ := Real.rpow p a + Real.rpow (1 - p) a
 
 def renyiSumFirst (a p : ℝ) : ℝ :=
@@ -46,8 +47,8 @@ lemma phi_of_ne_one (a : ℝ) (ha : a ≠ 1) :
 
 lemma hasDerivAt_renyiSum (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (renyiSum a) (renyiSumFirst a p) p := by
-  have hx := (hasDerivAt_id p).rpow_const (p := a) (Or.inl (ne_of_gt hp.1))
-  have hy := ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id p)).rpow_const
+  have hx := (hasDerivAt_id' p).rpow_const (p := a) (Or.inl (ne_of_gt hp.1))
+  have hy := ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id' p)).rpow_const
     (p := a) (Or.inl (ne_of_gt (sub_pos.mpr hp.2)))
   have h := hx.add hy
   change HasDerivAt (renyiSum a) _ p at h
@@ -55,8 +56,8 @@ lemma hasDerivAt_renyiSum (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
 
 lemma hasDerivAt_renyiSumFirst (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (renyiSumFirst a) (renyiSumSecond a p) p := by
-  have hx := (hasDerivAt_id p).rpow_const (p := a - 1) (Or.inl (ne_of_gt hp.1))
-  have hy := ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id p)).rpow_const
+  have hx := (hasDerivAt_id' p).rpow_const (p := a - 1) (Or.inl (ne_of_gt hp.1))
+  have hy := ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id' p)).rpow_const
     (p := a - 1) (Or.inl (ne_of_gt (sub_pos.mpr hp.2)))
   have h := (hx.sub hy).const_mul a
   change HasDerivAt (renyiSumFirst a) _ p at h
@@ -79,6 +80,7 @@ theorem hasDerivAt_phi {a p : ℝ} (ha : a ≠ 1) (hp : p ∈ Set.Ioo (0 : ℝ) 
 lemma renyi_rpow_step (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     Real.rpow (renyiSum a p) (renyiExponent a - 1) =
       Real.rpow (renyiSum a p) (renyiExponent a - 2) * renyiSum a p := by
+  simp only [Real.rpow_eq_pow]
   rw [show renyiExponent a - 1 = (renyiExponent a - 2) + 1 by ring,
     Real.rpow_add (renyiSum_pos a hp), Real.rpow_one]
 
@@ -90,7 +92,8 @@ lemma hasDerivAt_renyiFirst (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1)
     (a / (a - 1) * renyiExponent a)
   change HasDerivAt (renyiFirst a) _ p at h
   have he : renyiExponent a - 1 - 1 = renyiExponent a - 2 := by ring
-  convert h using 1 <;> simp only [renyiSecond, he, renyi_rpow_step a hp] <;> ring
+  convert h using 1 <;> simp only [renyiSecond, he, ← Real.rpow_eq_pow,
+    renyi_rpow_step a hp] <;> ring
 
 theorem deriv_phi {a p : ℝ} (ha : a ≠ 1) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     deriv (phi a) p = renyiFirst a p := (hasDerivAt_phi ha hp).deriv
@@ -118,17 +121,17 @@ lemma renyiSumFirst_half (a : ℝ) : renyiSumFirst a (1 / 2) = 0 := by
 lemma renyiSumSecond_half (a : ℝ) :
     renyiSumSecond a (1 / 2) = 4 * a * (a - 1) * renyiSum a (1 / 2) := by
   have hr : Real.rpow (1 / 2 : ℝ) (a - 2) = 4 * Real.rpow (1 / 2 : ℝ) a := by
+    simp only [Real.rpow_eq_pow]
     rw [Real.rpow_sub (by norm_num : (0 : ℝ) < 1 / 2) a 2, Real.rpow_two]
     ring
   unfold renyiSumSecond renyiSum
   rw [show 1 - (1 / 2 : ℝ) = 1 / 2 by norm_num, hr]
   ring
 
-/-- This uses only the authorized center normalization from Chen--Nair.
-It avoids adding any unproved identity for parameter-dependent real powers. -/
+/-- The normalization proved at the balanced input determines the center power. -/
 lemma renyi_center_power {a : ℝ} (ha0 : 0 < a) (ha : a ≠ 1) :
     Real.rpow (renyiSum a (1 / 2)) (renyiExponent a) = 1 / a := by
-  have h := ChenNair.phi_half ha0
+  have h := phi_half_formula ha0
   rw [phi_of_ne_one a ha] at h
   change 1 + a / (a - 1) *
     (Real.rpow (renyiSum a (1 / 2)) (renyiExponent a) - 1) = 0 at h
@@ -143,8 +146,9 @@ theorem kappa_of_ne_one {a : ℝ} (ha0 : 0 < a) (ha : a ≠ 1) :
   have hS := renyiSum_pos a hp
   rw [kappa, deriv2_phi ha hp]
   unfold renyiSecond
-  rw [renyiSumFirst_half, renyiSumSecond_half,
-    Real.rpow_sub hS (renyiExponent a) 2, Real.rpow_two, renyi_center_power ha0 ha]
+  have hc : renyiSum a (1 / 2) ^ renyiExponent a = 1 / a := renyi_center_power ha0 ha
+  simp only [renyiSumFirst_half, renyiSumSecond_half, Real.rpow_eq_pow,
+    Real.rpow_sub hS (renyiExponent a) 2, Real.rpow_two, hc]
   field_simp [ne_of_gt ha0, ne_of_gt hS, sub_ne_zero.mpr ha] <;> ring
 
 theorem kappa_one : kappa 1 = 4 / Real.log 2 := by
@@ -152,15 +156,6 @@ theorem kappa_one : kappa 1 = 4 / Real.log 2 := by
   unfold shannonSecond
   have hl : Real.log (2 : ℝ) ≠ 0 := ne_of_gt (Real.log_pos (by norm_num))
   field_simp [hl] <;> ring
-
-lemma renyiExponent_pos {a : ℝ} (ha0 : 0 < a) (ha : a ≠ 1) :
-    0 < renyiExponent a := by
-  have hl : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
-  unfold renyiExponent
-  rcases lt_or_gt_of_ne ha with hlt | hgt
-  · exact div_pos_of_neg_of_neg (div_neg_of_neg_of_pos (Real.log_neg ha0 hlt) hl)
-      (sub_neg.mpr hlt)
-  · exact div_pos (div_pos (Real.log_pos hgt) hl) (sub_pos.mpr hgt)
 
 /-- The normalizing curvature is strictly positive at every positive index. -/
 theorem kappa_pos {a : ℝ} (ha0 : 0 < a) : 0 < kappa a := by

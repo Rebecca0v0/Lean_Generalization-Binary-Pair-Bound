@@ -13,11 +13,11 @@ noncomputable section
 open Filter
 open scoped Topology
 
-/-- Every fixed-index member is smooth at interior probabilities. -/
-theorem contDiffOn_phi (a : ℝ) (n : ℕ) :
+/-- Every member is smooth in the probability argument, up to analytic order. -/
+theorem contDiffOn_phi_order (a : ℝ) (n : WithTop ℕ∞) :
     ContDiffOn ℝ n (phi a) (Set.Ioo (0 : ℝ) 1) := by
   by_cases ha : a = 1
-  · simpa only [ha] using contDiffOn_phi_one n
+  · simpa only [ha] using contDiffOn_phi_one_order n
   rw [phi_of_ne_one a ha]
   have hx : ContDiffOn ℝ n (fun p : ℝ => p) (Set.Ioo (0 : ℝ) 1) := contDiffOn_id
   have hy := (contDiffOn_const :
@@ -31,17 +31,14 @@ theorem contDiffOn_phi (a : ℝ) (n : ℕ) :
   exact contDiffOn_const.add
     (contDiffOn_const.mul (hpow.sub contDiffOn_const))
 
-private lemma iteratedDerivWithin_eq_of_isOpen (f : ℝ → ℝ) (n : ℕ)
-    {S : Set ℝ} (hS : IsOpen S) {s : ℝ} (hs : s ∈ S) :
-    iteratedDerivWithin n f S s = iteratedDeriv n f s := by
-  induction n generalizing s with
-  | zero => simp
-  | succ n ih =>
-    rw [iteratedDerivWithin_succ, derivWithin_of_mem_nhds (hS.mem_nhds hs),
-      iteratedDeriv_succ]
-    apply Filter.EventuallyEq.deriv_eq
-    filter_upwards [hS.mem_nhds hs] with p hp
-    exact ih hp
+theorem contDiffOn_phi (a : ℝ) (n : ℕ) :
+    ContDiffOn ℝ n (phi a) (Set.Ioo (0 : ℝ) 1) :=
+  contDiffOn_phi_order a n
+
+/-- The same regularity argument applies to the Shannon member at index one. -/
+theorem phi_analyticAt_spatial (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+    AnalyticAt ℝ (phi a) p :=
+  ContDiffAt.analyticAt ((contDiffOn_phi_order a ⊤).contDiffAt (Ioo_mem_nhds hp.1 hp.2))
 
 /-- The actual second-order Peano expansion, with its linear term retained
 at an arbitrary interior base point. -/
@@ -54,7 +51,7 @@ theorem phi_quadraticResidual_isLittleO (a : ℝ) {s : ℝ}
   have ht := taylor_isLittleO (convex_Ioo (0 : ℝ) 1) hs (contDiffOn_phi a 2)
   rw [nhdsWithin_eq_nhds.mpr (Ioo_mem_nhds hs.1 hs.2)] at ht
   have hD (n : ℕ) : iteratedDerivWithin n (phi a) (Set.Ioo (0 : ℝ) 1) s =
-      iteratedDeriv n (phi a) s := iteratedDerivWithin_eq_of_isOpen _ n isOpen_Ioo hs
+      iteratedDeriv n (phi a) s := iteratedDerivWithin_open_eq _ n isOpen_Ioo hs
   have he : (fun p => phi a p - taylorWithinEval (phi a) 2 (Set.Ioo (0 : ℝ) 1) s p) =
       (fun p => phi a p - phi a s - deriv (phi a) s * (p - s) -
         deriv (deriv (phi a)) s / 2 * (p - s) ^ 2) := by
@@ -82,7 +79,7 @@ theorem phi_centerResidual_isLittleO {a : ℝ} (ha : 0 < a) :
       (fun p => (p - 1 / 2) ^ 2) := by
   have h := phi_quadraticResidual_isLittleO a
     (by norm_num : (1 / 2 : ℝ) ∈ Set.Ioo 0 1)
-  simpa only [ChenNair.phi_half ha, deriv_phi_half, zero_mul, sub_zero, kappa] using h
+  simpa only [phi_half_formula ha, deriv_phi_half, zero_mul, sub_zero, kappa] using h
 
 /-- The second-order coefficient is one half the centered curvature. -/
 theorem phi_div_center_square_tendsto {a : ℝ} (ha : 0 < a) :

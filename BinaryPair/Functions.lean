@@ -1,4 +1,5 @@
-import Mathlib
+import BinaryPair.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-! Concrete real functions from equations (3), (5), (9), and (24).
 Real division and logarithm are total. KL is used with an interior reference
@@ -15,7 +16,7 @@ noncomputable def phi (a p : ℝ) : ℝ :=
     (Real.rpow (Real.rpow p a + Real.rpow (1 - p) a)
       ((Real.log a / Real.log 2) / (a - 1)) - 1)
 
-/-- The decreasing-branch inverse; its inverse laws are imported from [5]. -/
+/-- The decreasing-branch inverse; its inverse laws are proved in Inverse.lean. -/
 noncomputable def phiInv (a t : ℝ) : ℝ :=
   sInf {p : ℝ | p ∈ Set.Icc 0 (1 / 2) ∧ phi a p = t}
 

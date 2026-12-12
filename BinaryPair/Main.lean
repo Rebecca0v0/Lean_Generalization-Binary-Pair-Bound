@@ -100,10 +100,6 @@ theorem theorem2 (B : Pair) {a : ℝ} (ha : a ∈ Set.Icc (1 / 2) 2) :
   exact entropy_transfer B (by norm_num) ha.1 ha.2
     ⟨hp.1, by linarith [hp.2]⟩ hbase
 
-/-- The assertion S(a,b) of equation (24), using the concrete branch inverse. -/
-def Admissible (a b : ℝ) : Prop :=
-  ∀ B : Pair, B.entropy (phi a) ≤ phi a (phiInv b B.sstar)
-
 /-- Theorem 3, with the missing lower bound on the source index made explicit. -/
 theorem theorem3 {a b g : ℝ} (hb : 1 / 2 ≤ b) (hba : b ≤ a) (ha : a ≤ 2)
     (hg : g ∈ Set.Icc (1 / 2) 2) (h : Admissible b g) : Admissible a g := by

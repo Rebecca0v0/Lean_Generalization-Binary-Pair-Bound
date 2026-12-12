@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Analytic.Uniqueness
 import BinaryPair.CurvatureUpper
 
 /-!
@@ -13,56 +14,6 @@ namespace BinaryPair
 noncomputable section
 open Filter Metric
 open scoped Topology
-
-private theorem analyticAt_rpow_const_of_pos {f : ℝ → ℝ} {p : ℝ}
-    (hf : AnalyticAt ℝ f p) (hp : 0 < f p) (a : ℝ) :
-    AnalyticAt ℝ (fun x => Real.rpow (f x) a) p := by
-  have he := ((hf.log hp).mul (analyticAt_const (v := a))).rexp
-  apply he.congr
-  filter_upwards [hf.continuousAt.eventually (Ioi_mem_nhds hp)] with x hx
-  rw [Real.rpow_def_of_pos hx]
-
-/-- Spatial analyticity follows directly from the displayed family formula,
-including the separately defined Shannon member. -/
-theorem phi_analyticAt_spatial (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
-    AnalyticAt ℝ (phi a) p := by
-  by_cases ha : a = 1
-  · subst a
-    have hleft : AnalyticAt ℝ (fun x : ℝ => x * Real.log x) p :=
-      analyticAt_id.mul (analyticAt_log hp.1)
-    have hreflect : AnalyticAt ℝ (fun x : ℝ => 1 - x) p :=
-      analyticAt_const.sub analyticAt_id
-    have hright := hreflect.mul (hreflect.log (sub_pos.mpr hp.2))
-    have hent := (hleft.add hright).neg.fun_div analyticAt_const
-      (ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2)))
-    simpa [phi, binaryEntropy] using (analyticAt_const (v := (1 : ℝ))).sub hent
-  · have hleft := analyticAt_rpow_const_of_pos (f := fun x : ℝ => x)
-      analyticAt_id hp.1 a
-    have hright := analyticAt_rpow_const_of_pos
-      (analyticAt_const.sub analyticAt_id) (sub_pos.mpr hp.2) a
-    have hsum : AnalyticAt ℝ (renyiSum a) p := hleft.add hright
-    have hpower := analyticAt_rpow_const_of_pos hsum (renyiSum_pos a hp)
-      (renyiExponent a)
-    rw [phi_of_ne_one a ha]
-    exact analyticAt_const.add (analyticAt_const.mul (hpower.sub analyticAt_const))
-
-/-- The endpoint continuity needed below is proved from `x log x` and positive
-real powers, not added to the trusted interface. -/
-theorem phi_continuous_spatial {a : ℝ} (ha0 : 0 < a) : Continuous (phi a) := by
-  by_cases ha : a = 1
-  · subst a
-    have hleft := Real.continuous_mul_log
-    have hright : Continuous (fun x : ℝ => (1 - x) * Real.log (1 - x)) :=
-      Real.continuous_mul_log.comp (continuous_const.sub continuous_id)
-    have hent := (hleft.add hright).neg.div_const (Real.log 2)
-    simpa [phi, binaryEntropy] using
-      (continuous_const : Continuous (fun _ : ℝ => (1 : ℝ))).sub hent
-  · have hpow := Real.continuous_rpow_const ha0.le
-    have hsum : Continuous (renyiSum a) :=
-      hpow.add (hpow.comp (continuous_const.sub continuous_id))
-    have houter := (Real.continuous_rpow_const (renyiExponent_pos ha0 ha).le).comp hsum
-    rw [phi_of_ne_one a ha]
-    exact continuous_const.add (continuous_const.mul (houter.sub continuous_const))
 
 /-- The centered tangent is steeper than the endpoint chord when alpha>1. -/
 theorem kappa_ratio_gt_one {a : ℝ} (ha : 1 < a) : 1 < kappa a / kappa 1 := by
@@ -100,7 +51,7 @@ private theorem phi_no_proportional_near_half {a K : ℝ} (ha : 0 < a) (hK : K �
     (continuous_const.mul (phi_continuous_spatial (by norm_num : (0 : ℝ) < 1)))
   have he0 : G =ᶠ[𝓝[>] (0 : ℝ)] (0 : ℝ → ℝ) := by
     filter_upwards [self_mem_nhdsWithin,
-      (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds]
+      (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds]
       with p hp0 hp1
     exact hall ⟨hp0, hp1⟩
   have hlim : Tendsto G (𝓝[>] (0 : ℝ)) (𝓝 0) :=
@@ -137,8 +88,7 @@ theorem transport_lt_center_mul {a z : ℝ}
     apply False.elim
     apply phi_no_proportional_near_half ha0 (ne_of_gt (kappa_ratio_gt_one ha.1))
     have hsmall : ∀ᶠ p : ℝ in 𝓝 (1 / 2 : ℝ), phi 1 p < z := by
-      apply (phi_continuous_spatial (by norm_num : (0 : ℝ) < 1)).continuousAt.eventually
-      apply Iio_mem_nhds
+      apply (phi_continuous_spatial (by norm_num : (0 : ℝ) < 1)).continuousAt.tendsto.eventually_lt_const
       rw [ChenNair.phi_half (by norm_num : (0 : ℝ) < 1)]
       exact hz.1
     filter_upwards [hsmall,
@@ -179,8 +129,8 @@ theorem deriv2_phi_le_transport_ratio {a p z : ℝ}
     deriv (deriv (phi a)) p ≤
       (transport 1 a z / z) * deriv (deriv (phi 1)) p := by
   have he : ∀ᶠ x : ℝ in 𝓝 p, x ∈ Set.Ioo (0 : ℝ) 1 ∧ z < phi 1 x :=
-    (Ioo_mem_nhds hp.1 hp.2).and
-      ((hasDerivAt_phi_one hp).continuousAt.eventually (Ioi_mem_nhds hzp))
+    Eventually.and (Ioo_mem_nhds hp.1 hp.2)
+      ((hasDerivAt_phi_one hp).continuousAt.tendsto.eventually_const_lt hzp)
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.mp he
   apply curvature_le_of_transport_increment (D := Metric.ball p ε) (z := z) ha hz.le
     (convex_ball p ε) Metric.isOpen_ball (Metric.mem_ball_self hε)
