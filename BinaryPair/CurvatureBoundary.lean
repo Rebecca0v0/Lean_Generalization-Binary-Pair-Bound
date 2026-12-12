@@ -28,7 +28,8 @@ theorem curvatureRatio_scaled {a p : ℝ} (ha0 : 0 < a) (ha : a ≠ 1)
     Real.rpow_sub (sub_pos.mpr hp.2) a 2,
     Real.rpow_sub hp.1 1 a, Real.rpow_sub hp.1 2 a,
     Real.rpow_one, Real.rpow_two]
-  field_simp [hp0, hp1, hpa, sub_ne_zero.mpr ha] <;> ring
+  field_simp [hp0, hp1, hpa, sub_ne_zero.mpr ha]
+  ring
 
 lemma scaledCurvature_zero {a : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 1) :
     scaledCurvature a 0 = a := by

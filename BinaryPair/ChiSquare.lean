@@ -39,7 +39,8 @@ theorem chiSquare_eq_variance_div (B : Pair) :
   · simp [B.variance_rational, hs]
   by_cases hs' : 1 - B.s = 0
   · simp [B.variance_rational, hs']
-  field_simp [hs, hs'] <;> ring
+  field_simp [hs, hs']
+  ring
 
 /-- For binary pairs the divergence equals the squared maximal correlation
 in the channel coordinates of Section VI-A. -/
@@ -52,7 +53,8 @@ theorem chiSquare_eq_localCoefficient (B : Pair) :
   · simp [hs]
   by_cases hs' : 1 - B.s = 0
   · simp [hs']
-  field_simp [hs, hs'] <;> ring
+  field_simp [hs, hs']
+  ring
 
 /-- The multiplication form avoids any cancellation at deterministic inputs. -/
 theorem variance_eq_mul_chiSquare (B : Pair) :

@@ -32,7 +32,8 @@ lemma weakFactorU_tendsto : Tendsto weakFactorU (𝓝 0) (𝓝 (9 / 16)) := by
       (𝓝 ((3 / 16) / weakOutput 0)) :=
     tendsto_const_nhds.div (weakOutput_continuous.tendsto 0)
       (by norm_num [weakOutput] : weakOutput 0 ≠ 0)
-  convert h using 1 <;> norm_num [weakFactorU, weakOutput]
+  convert h using 1
+  norm_num [weakFactorU, weakOutput]
 
 lemma weakFactorV_tendsto : Tendsto weakFactorV (𝓝 0) (𝓝 (-9 / 32)) := by
   have h : Tendsto (fun k : ℝ => -(3 / 16) / (1 - weakOutput k)) (𝓝 0)
@@ -40,7 +41,8 @@ lemma weakFactorV_tendsto : Tendsto weakFactorV (𝓝 0) (𝓝 (-9 / 32)) := by
     tendsto_const_nhds.div
       (tendsto_const_nhds.sub (weakOutput_continuous.tendsto 0))
       (by norm_num [weakOutput] : 1 - weakOutput 0 ≠ 0)
-  convert h using 1 <;> norm_num [weakFactorV, weakOutput]
+  convert h using 1
+  norm_num [weakFactorV, weakOutput]
 
 /-- Cubic little-o errors stay little-o(k³) along a displacement k*g(k),
 provided g has a finite limit. This records the needed composition argument. -/
@@ -189,7 +191,7 @@ theorem weakShannonRemainder_div_cube_tendsto :
     filter_upwards [self_mem_nhdsWithin] with k hk
     have hk0 : k ≠ 0 := by simpa using hk
     unfold weakShannonRemainder
-    field_simp [hk0] <;> ring
+    field_simp [hk0]
   exact Tendsto.congr' heq (by simpa only [add_zero] using hs)
 
 /-- The cubic estimate holds for the actual Shannon residual. -/

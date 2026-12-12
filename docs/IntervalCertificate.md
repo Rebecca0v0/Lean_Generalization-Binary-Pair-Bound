@@ -3,7 +3,8 @@
 The original Python calculation supplies a reproducible rational certificate.
 The added Lean modules now prove the arithmetic and analytic soundness of a
 checker that validates every original enclosure and derives Proposition 3.
-**All Lean proofs are uncompiled source: no Lean/Lake or kernel check was run.**
+Lean 4.19.0 checked the partition, recorded signs and conditional bridges in
+`BinaryPair.IntervalCertificate`. The complete analytic replay is separate.
 Neither Python output nor JSON data is inserted into `Trusted.lean` or accepted
 as an external proof term.
 

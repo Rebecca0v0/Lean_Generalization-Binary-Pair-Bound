@@ -22,13 +22,9 @@ lemma chord_from_zero {F : ℝ → ℝ} (hF : TransferMap F)
     {x y : ℝ} (hx : 0 ≤ x) (hy : UnitInterval y) (hxy : x ≤ y)
     (hy0 : 0 < y) : x / y * F y ≤ F x := by
   have hratio : x / y ≤ 1 := (div_le_one hy0).mpr hxy
-  have h := hF.concave.2 hy
-    (show (0 : ℝ) ∈ Set.Icc 0 1 by norm_num)
-    (a := x / y) (b := 1 - x / y)
-    (div_nonneg hx hy0.le) (sub_nonneg.mpr hratio)
-    (by ring : x / y + (1 - x / y) = 1)
-  simpa only [smul_eq_mul, hF.zero, mul_zero, add_zero,
-    div_mul_cancel₀ _ (ne_of_gt hy0)] using h
+  have h := hF.jensen ⟨div_nonneg hx hy0.le, hratio⟩ hy
+    (show UnitInterval 0 from ⟨le_rfl, zero_le_one⟩)
+  simpa only [hF.zero, mul_zero, add_zero, div_mul_cancel₀ _ hy0.ne'] using h
 
 /-- Every secant of a normalized concave transfer is bounded by any chord
 from zero whose endpoint does not exceed the secant's right endpoint. -/
@@ -46,7 +42,8 @@ theorem increment_le_ratio {F : ℝ → ℝ} (hF : TransferMap F)
   calc
     F y - F x ≤ (F y / y) * (y - x) := by
       have hid : (F y / y) * (y - x) = F y - x / y * F y := by
-        field_simp [ne_of_gt hy0] <;> ring
+        field_simp [ne_of_gt hy0]
+        ring
       rw [hid]
       linarith
     _ ≤ (F z / z) * (y - x) :=
@@ -81,7 +78,7 @@ theorem transport_increment_le_center {a x y : ℝ}
       (𝓝[<] (1 / 2 : ℝ)) (𝓝 ((kappa a / kappa 1) * (y - x))) :=
     ((phi_ratio_tendsto_center ha0).mono_left
       (nhdsLT_le_nhdsNE (1 / 2 : ℝ))).mul_const (y - x)
-  apply le_of_tendsto hlim
+  apply ge_of_tendsto hlim
   filter_upwards [hprob, self_mem_nhdsWithin,
     hzero.eventually_lt_const hy0] with p hp hp_half hpy
   have hp0 : 0 < phi 1 p := by
@@ -195,7 +192,7 @@ theorem curvature_le_of_transport_increment {a p L z : ℝ} {D : Set ℝ}
   have hlim := (hasDerivAt_iff_tendsto_slope.mp hG'second).mono_left
     (nhdsGT_le_nhdsNE p)
   have hnonneg : 0 ≤ L * deriv (deriv (phi 1)) p - deriv (deriv (phi a)) p := by
-    apply le_of_tendsto hlim
+    apply ge_of_tendsto hlim
     filter_upwards [mem_nhdsWithin_of_mem_nhds (hDo.mem_nhds hp),
       self_mem_nhdsWithin] with q hq hpq
     rw [slope_def_field]

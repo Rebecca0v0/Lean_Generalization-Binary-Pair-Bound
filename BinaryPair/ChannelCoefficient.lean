@@ -250,7 +250,7 @@ theorem constantChannelExample_equality_nonunique :
     have hx : 0 < x := Real.sqrt_pos.2 (by norm_num)
     change x / (x + x) = 1 / 2
     field_simp [ne_of_gt (add_pos hx hx)]
-    <;> ring
+    ring
   constructor
   · rw [Guo.independent_sstar _ hi, he]
   · rw [hd]

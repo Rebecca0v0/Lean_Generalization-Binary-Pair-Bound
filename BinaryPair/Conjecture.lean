@@ -113,6 +113,6 @@ theorem conjecture1 : Conjecture1Statement := by
     ⟨hs.1, hs.2.trans ((bound_le ht).trans (by nlinarith [ht.1, ht.2]))⟩
   have h := hadm (pair t ht)
   rw [phiInv_two_formula hm] at h
-  exact hlt.not_ge h
+  exact not_le_of_gt hlt h
 
 end BinaryPair

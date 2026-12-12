@@ -55,7 +55,8 @@ theorem dsbs_sstar (B : Pair) (h : B.dsbs) : B.sstar = (1 - 2 * B.c) ^ 2 := by
   by_cases hc : B.c ≤ 1 / 2
   · have harg := (ChenNair.phi_strictAnti zero_lt_one).injOn ⟨B.hc.1, hc⟩ hp he
     rw [harg]
-    convert hs.symm using 1 <;> ring
+    convert hs.symm using 1
+    ring
   · have hmem : 1 - B.c ∈ Set.Icc (0 : ℝ) (1 / 2) := ⟨sub_nonneg.mpr B.hc.2, by linarith⟩
     have harg := (ChenNair.phi_strictAnti zero_lt_one).injOn hmem hp
       ((phi_symm_formula 1 B.c).trans he)

@@ -102,7 +102,7 @@ lemma weighted_u (B : Pair) : B.q * B.u = B.s * (1 - B.d) := by
     simp only [hq, zero_mul]
     linarith
   · unfold u
-    field_simp [hq] <;> ring
+    field_simp [hq]
 
 lemma weighted_v (B : Pair) : (1 - B.q) * B.v = B.s * B.d := by
   by_cases hq : 1 - B.q = 0
@@ -112,7 +112,7 @@ lemma weighted_v (B : Pair) : (1 - B.q) * B.v = B.s * B.d := by
     simp only [hq, zero_mul]
     linarith
   · unfold v
-    field_simp [hq] <;> ring
+    field_simp [hq]
 
 lemma weighted_one_sub_u (B : Pair) : B.q * (1 - B.u) = (1 - B.s) * B.c := by
   have := B.weighted_u
@@ -183,7 +183,7 @@ private lemma weighted_square (w z : ℝ) : w * z ^ 2 = (w * z) ^ 2 / w := by
   by_cases hw : w = 0
   · simp [hw]
   · field_simp [hw]
-    <;> ring
+    ring
 
 /-- Equation (7), divided by four. Total division makes the expression valid
 also when the output is deterministic. -/
@@ -219,7 +219,7 @@ theorem variance_rational (B : Pair) :
       rw [hr, hr2]
       simp
     · field_simp [hq, hq']
-      <;> ring
+      ring
 
 /-- Independence makes every posterior entropy vanish, without assumptions on f. -/
 theorem entropy_independent (B : Pair) (h : B.independent) (f : ℝ → ℝ) :

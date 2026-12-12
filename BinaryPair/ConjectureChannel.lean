@@ -93,7 +93,7 @@ optimizer or local approximation to the supremum is assumed. -/
 theorem sstar_bounds (ht : t ∈ Set.Ioo 0 (1 / 12)) :
     (pair t ht).sstar ∈ Set.Icc 0 (bound t) := by
   have hs : (pair t ht).s = 1 / 2 := rfl
-  rw [Pair.sstar, hs, if_neg (by norm_num : ¬ ((1 : ℝ) / 2 = 0 ∨ 1 / 2 = 1)), output]
+  rw [Pair.sstar, if_neg (by rw [hs]; norm_num), hs, output]
   constructor
   · apply Real.sSup_nonneg'
     refine ⟨_, ⟨0, by norm_num, by norm_num, rfl⟩, ?_⟩

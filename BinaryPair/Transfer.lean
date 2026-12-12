@@ -64,7 +64,7 @@ theorem above_chord {x : ℝ} (hx : UnitInterval x) : x ≤ F x := by
   have h := hF.concave.2
     (show (0 : ℝ) ∈ Set.Icc 0 1 by norm_num)
     (show (1 : ℝ) ∈ Set.Icc 0 1 by norm_num)
-    (a := 1 - x) (b := x) (sub_nonneg.mpr hx.2) hx.1
+    (sub_nonneg.mpr hx.2) hx.1
     (show 1 - x + x = 1 by ring)
   simpa only [smul_eq_mul, hF.zero, hF.one, mul_zero, mul_one, zero_add] using h
 
@@ -83,7 +83,7 @@ theorem subadditive {x y : ℝ} (hx : UnitInterval x) (hy : UnitInterval y)
     have ha : 0 ≤ x / (x + y) := div_nonneg hx.1 (le_of_lt hpos)
     have hb : 0 ≤ y / (x + y) := div_nonneg hy.1 (le_of_lt hpos)
     have hab : x / (x + y) + y / (x + y) = 1 := by
-      field_simp [hz] <;> ring
+      field_simp [hz]
     have hax : x / (x + y) * (x + y) = x := by
       field_simp [hz]
     have hby : y / (x + y) * (x + y) = y := by

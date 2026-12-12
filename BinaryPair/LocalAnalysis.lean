@@ -33,12 +33,14 @@ def fourthMoment (B : Pair) : ℝ := B.expect (fun p => (p - B.s) ^ 4)
 private lemma weighted_cube (w z : ℝ) : w * z ^ 3 = (w * z) ^ 3 / w ^ 2 := by
   by_cases hw : w = 0
   · simp [hw]
-  · field_simp [hw] <;> ring
+  · field_simp [hw]
+    ring
 
 private lemma weighted_fourth (w z : ℝ) : w * z ^ 4 = (w * z) ^ 4 / w ^ 3 := by
   by_cases hw : w = 0
   · simp [hw]
-  · field_simp [hw] <;> ring
+  · field_simp [hw]
+    ring
 
 /-- The missing cubic contribution. The total-division convention also makes
 this identity valid at null output masses, where the numerator vanishes. -/
@@ -64,7 +66,8 @@ theorem thirdMoment_rational (B : Pair) :
         rw [hq', zero_mul] at this
         linarith
       simp [hr]
-    · field_simp [hq, hq'] <;> ring
+    · field_simp [hq, hq']
+      ring
 
 /-- A factored fourth moment; no lower bound on the output masses is hidden. -/
 theorem fourthMoment_rational (B : Pair) :
@@ -123,9 +126,7 @@ theorem entropy_cubic_error_bound (B : Pair) (f : ℝ → ℝ) (a1 a2 a3 M : ℝ
   apply (B.abs_expect_le _).trans
   have h1 := mul_le_mul_of_nonneg_left hu B.q_mem.1
   have h2 := mul_le_mul_of_nonneg_left hv (sub_nonneg.mpr B.q_mem.2)
-  unfold expect fourthMoment
-  unfold expect
-  nlinarith
+  exact (add_le_add h1 h2).trans_eq (by unfold fourthMoment expect; ring)
 
 /-- The error after keeping only the quadratic term contains the cubic term.
 This bound exposes exactly the term omitted in the manuscript. -/
@@ -321,8 +322,10 @@ theorem hasDerivAt_phi_one {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
   change HasDerivAt (fun p : ℝ =>
     1 + (p * Real.log p + (1 - p) * Real.log (1 - p)) / Real.log 2) _ s at h
   rw [hfun] at h
-  convert h using 1 <;> simp only [shannonFirst] <;>
-    field_simp [hs0, hs1, log_two_ne_zero] <;> ring
+  convert h using 1
+  unfold shannonFirst
+  field_simp [hs0, hs1, log_two_ne_zero]
+  ring
 
 theorem hasDerivAt_shannonFirst {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt shannonFirst (shannonSecond s) s := by
@@ -331,8 +334,9 @@ theorem hasDerivAt_shannonFirst {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
   have hy := (hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id' s)
   have h := ((Real.hasDerivAt_log hs0).sub (hy.log hs1)).div_const (Real.log 2)
   change HasDerivAt shannonFirst _ s at h
-  convert h using 1 <;> simp only [shannonSecond] <;>
-    field_simp [hs0, hs1, log_two_ne_zero] <;> ring
+  convert h using 1
+  unfold shannonSecond
+  field_simp [hs0, hs1, log_two_ne_zero]
 
 theorem hasDerivAt_shannonSecond {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt shannonSecond (shannonThird s) s := by
@@ -344,8 +348,10 @@ theorem hasDerivAt_shannonSecond {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     mul_ne_zero (mul_ne_zero hs0 hs1) log_two_ne_zero
   have h := (hasDerivAt_const s (1 : ℝ)).div hden hd
   change HasDerivAt shannonSecond _ s at h
-  convert h using 1 <;> simp only [shannonThird] <;>
-    field_simp [hs0, hs1, log_two_ne_zero] <;> ring
+  convert h using 1
+  unfold shannonThird
+  field_simp [hs0, hs1, log_two_ne_zero]
+  ring
 
 theorem deriv_phi_one {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     deriv (phi 1) s = shannonFirst s := (hasDerivAt_phi_one hs).deriv
@@ -377,7 +383,8 @@ theorem shannon_curvature_ratio {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
       deriv (deriv (phi 1)) (1 / 2) = 1 := by
   rw [deriv2_phi_one hs, deriv2_phi_one (by norm_num : (1 / 2 : ℝ) ∈ Set.Ioo 0 1)]
   unfold shannonSecond
-  field_simp [ne_of_gt hs.1, ne_of_gt (sub_pos.mpr hs.2), log_two_ne_zero] <;> ring
+  field_simp [ne_of_gt hs.1, ne_of_gt (sub_pos.mpr hs.2), log_two_ne_zero]
+  ring
 
 /-- The actual Shannon cubic coefficient in the audited weak-channel path is
 nonzero. This checks the derivative and moment factors independently of any
@@ -388,7 +395,8 @@ theorem shannon_cubic_coefficient :
   rw [deriv3_phi_one (by norm_num : (1 / 4 : ℝ) ∈ Set.Ioo 0 1),
     weakCubicCoefficient_zero]
   unfold shannonThird
-  field_simp [log_two_ne_zero] <;> ring
+  field_simp [log_two_ne_zero]
+  ring
 
 theorem shannon_cubic_coefficient_ne_zero :
     deriv (deriv (deriv (phi 1))) (1 / 4) / 6 * weakCubicCoefficient 0 ≠ 0 := by
@@ -445,7 +453,8 @@ theorem shannon_cubicResidual_isLittleO {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 
     simp only [taylorWithinEval_succ, taylor_within_zero_eval, hD,
       iteratedDeriv_succ, iteratedDeriv_zero, smul_eq_mul]
     rw [deriv_phi_one hs, deriv2_phi_one hs, deriv3_phi_one hs]
-    norm_num [cubicResidual, Nat.factorial] <;> ring
+    norm_num [cubicResidual, Nat.factorial]
+    ring
   rw [he] at ht
   exact ht
 

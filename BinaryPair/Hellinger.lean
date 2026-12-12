@@ -1,4 +1,5 @@
 import BinaryPair.Model
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! The Hellinger identity (Lemma 4) is proved algebraically, with no
 additional trusted result. In particular the argument includes null outputs. -/

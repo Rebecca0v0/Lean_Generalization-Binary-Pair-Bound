@@ -56,7 +56,8 @@ theorem counterexample_log_ratio :
     ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2))
   simp only [one_div, Real.log_inv]
   rw [Real.log_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-  field_simp [hlog] <;> ring
+  field_simp [hlog]
+  ring
 
 /-- The output mass of the concrete Z-channel in Proposition 2. -/
 theorem counterexample_output_mass :

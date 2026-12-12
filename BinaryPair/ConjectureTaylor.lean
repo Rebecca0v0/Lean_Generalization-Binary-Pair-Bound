@@ -38,8 +38,8 @@ private lemma rpow_taylor_at_one (a : ℝ) (n : ℕ) :
     fun x hx => (Real.contDiffAt_rpow_const_of_ne (x := x) (p := a) (n := n)
       (ne_of_gt hx)).contDiffWithinAt
   have ht := taylor_isLittleO (convex_Ioi (0 : ℝ))
-    (show (1 : ℝ) ∈ Set.Ioi 0 from zero_lt_one) hs
-  rw [nhdsWithin_eq_nhds.mpr (Ioi_mem_nhds zero_lt_one)] at ht
+    (show (1 : ℝ) ∈ Set.Ioi 0 by norm_num) hs
+  rw [nhdsWithin_eq_nhds.mpr (Ioi_mem_nhds (zero_lt_one : (0 : ℝ) < 1))] at ht
   have hshift : Tendsto (fun z : ℝ => 1 + z) (𝓝 0) (𝓝 1) := by
     simpa using (continuous_const.add continuous_id : Continuous (fun z : ℝ => 1 + z)).tendsto 0
   simpa only [Function.comp_def, add_sub_cancel_left] using ht.comp_tendsto hshift
@@ -53,7 +53,8 @@ theorem rpow_expansion_two (v : ℝ) :
   intro u
   have hd (n : ℕ) := iteratedDerivWithin_rpow_pos v n zero_lt_one
   simp only [taylor_within_apply, hd, smul_eq_mul]
-  norm_num [Finset.sum_range_succ, Finset.prod_range_succ, Nat.factorial] <;> ring
+  norm_num [Finset.sum_range_succ, Finset.prod_range_succ, Nat.factorial]
+  ring
 
 /-- The fourth-order expansion of the symmetric power sum. -/
 theorem symm_rpow_expansion (a : ℝ) :
@@ -71,6 +72,7 @@ theorem symm_rpow_expansion (a : ℝ) :
   intro z
   have hd (n : ℕ) := iteratedDerivWithin_rpow_pos a n zero_lt_one
   simp only [taylor_within_apply, hd, smul_eq_mul]
-  norm_num [Finset.sum_range_succ, Finset.prod_range_succ, Nat.factorial] <;> ring
+  norm_num [Finset.sum_range_succ, Finset.prod_range_succ, Nat.factorial]
+  ring
 
 end BinaryPair

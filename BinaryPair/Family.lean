@@ -80,7 +80,8 @@ theorem profile_two {t : ℝ} (ht : t ∈ Set.Icc 0 1) : profile 2 t = t := by
   have hp := profile_input_mem ht
   unfold profile
   rw [ChenNair.phi_two ⟨hp.1, by linarith [hp.2]⟩]
-  convert Real.sq_sqrt ht.1 using 1 <;> ring
+  convert Real.sq_sqrt ht.1 using 1
+  ring
 
 /-- The index-two inverse is the DSBS parameter used in the paper. -/
 theorem phiInv_two {t : ℝ} (ht : t ∈ Set.Icc 0 1) :

@@ -51,7 +51,7 @@ explicit lists using `Lean.collectAxioms`, and rejects unexpected dependencies.
 `BinaryPair/AxiomAudit.lean` prints dependencies for the full library.
 
 `IntervalCertificate.lean` contains the external certificate as rational data,
-ordinary `decide` proof scripts for finite arithmetic, and a real interval
+`decide +kernel` proofs for finite arithmetic, and a real interval
 coverage argument. It does not assert the data enclose the actual derivative.
 Its conditional bridge theorems retain analytic soundness as explicit arguments.
 `Proposition3.lean` now supplies both arguments, using the real semantics theorem
@@ -66,8 +66,10 @@ Taylor remainder and inverse-exponential checks for log hints.
 and uniform polynomial tails. Each concrete row has a plain `by decide` field
 checking only rational arithmetic. Python generates candidate data and rehearses
 the calculation; it is not a trusted oracle in the Lean theorem statements.
-All of these are source proofs, including the finite `decide` calls: none has
-been executed by Lean for this delivery.
+Lean 4.19.0 has checked `BinaryPair.Core`, `BinaryPair/CoreAudit.lean`, and
+`BinaryPair.IntervalCertificate`. The last of these verifies the rational
+partition and recorded signs. The separate analytic replay of every cell
+is outside the core audit.
 
 ## Model conventions
 

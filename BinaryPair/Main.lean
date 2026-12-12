@@ -104,7 +104,7 @@ theorem theorem2 (B : Pair) {a : ℝ} (ha : a ∈ Set.Icc (1 / 2) 2) :
 theorem theorem3 {a b g : ℝ} (hb : 1 / 2 ≤ b) (hba : b ≤ a) (ha : a ≤ 2)
     (hg : g ∈ Set.Icc (1 / 2) 2) (h : Admissible b g) : Admissible a g := by
   intro B
-  have hp := ChenNair.inv_mem (by linarith : 0 < g) (Guo.sstar_mem B)
+  have hp := ChenNair.inv_mem (by linarith [hg.1] : 0 < g) (Guo.sstar_mem B)
   exact entropy_transfer B hb hba ha ⟨hp.1, by linarith [hp.2]⟩ (h B)
 
 end BinaryPair
@@ -160,7 +160,7 @@ theorem corollary2 {a b : ℝ} (ha : a ∈ Set.Icc 1 2)
   intro B
   have ht := Guo.sstar_mem B
   have hi := phiInv_parameter_mono hb.1 hb.2 (by norm_num : (2 : ℝ) ≤ 2) ht
-  have hp := ChenNair.inv_mem (by linarith : 0 < b) ht
+  have hp := ChenNair.inv_mem (by linarith [hb.1] : 0 < b) ht
   have htwo := ChenNair.inv_mem (by norm_num : (0 : ℝ) < 2) ht
   have hanti := phi_antitone (by linarith [ha.1] : 0 < a) hp htwo hi
   rw [phiInv_two ht] at hanti
@@ -182,7 +182,8 @@ lemma extremizer_sstar (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
     (extremizer t ht).sstar = t := by
   rw [Guo.dsbs_sstar _ (extremizer_dsbs t ht)]
   change (1 - 2 * ((1 - Real.sqrt t) / 2)) ^ 2 = t
-  convert Real.sq_sqrt ht.1 using 1 <;> ring
+  convert Real.sq_sqrt ht.1 using 1
+  ring
 
 /-- Equation (13) as an attained greatest value, avoiding a spurious `max`
 over a possibly unbounded or empty set. Also valid at the endpoints. -/

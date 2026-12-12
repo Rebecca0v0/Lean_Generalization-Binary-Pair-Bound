@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export rational certificate data and ordinary Lean `decide` obligations.
+"""Export rational certificate data and Lean `decide +kernel` obligations.
 
 This exporter does not prove or assume transcendental interval soundness.
 It never invokes Lean or Lake. Use --check to check deterministic synchronization.
@@ -34,7 +34,7 @@ The derivative and function-value enclosures are explicit hypotheses in this
 interface; `Proposition3.lean` supplies them using the proved analytic checker.
 The Python evaluator is not an axiom, and no external oracle supplies a proof.
 
-The arithmetic declarations use ordinary `decide`, never `native_decide`.
+The arithmetic declarations use `decide +kernel`, never `native_decide`.
 No Lean/Lake execution was performed while exporting this file.
 -/
 namespace BinaryPair.IntervalCertificate
@@ -63,29 +63,29 @@ def checkCover (lo hi : ℚ) : List DerivativeCell → Bool
 '''
 
 TAIL = '''
+set_option maxHeartbeats 0 in
 /-- Exact partition links and negative recorded upper endpoints. This theorem
 does not assert that the recorded intervals enclose an analytic derivative. -/
-set_option maxHeartbeats 0 in
 theorem derivative_partition_checked :
-    checkCover (1 / 2) 2 derivativePartition = true := by decide
+    checkCover (1 / 2) 2 derivativePartition = true := by decide +kernel
 
-theorem derivative_partition_count : derivativePartition.length = 362 := by decide
+theorem derivative_partition_count : derivativePartition.length = 362 := by decide +kernel
 
 theorem boundary_indices :
     coarseLeft.alpha = (87301 / 100000 : ℚ) ∧
     coarseRight.alpha = (43651 / 50000 : ℚ) ∧
     fineLeft.alpha = (21825363 / 25000000 : ℚ) ∧
-    fineRight.alpha = (87301453 / 100000000 : ℚ) := by decide
+    fineRight.alpha = (87301453 / 100000000 : ℚ) := by decide +kernel
 
 theorem coarse_sign_arithmetic :
     (coarseLeft.valueLower ≤ coarseLeft.valueUpper ∧ 0 < coarseLeft.valueLower) ∧
     (coarseRight.valueLower ≤ coarseRight.valueUpper ∧ coarseRight.valueUpper < 0) := by
-  decide
+  decide +kernel
 
 theorem fine_sign_arithmetic :
     (fineLeft.valueLower ≤ fineLeft.valueUpper ∧ 0 < fineLeft.valueLower) ∧
     (fineRight.valueLower ≤ fineRight.valueUpper ∧ fineRight.valueUpper < 0) := by
-  decide
+  decide +kernel
 
 /-- The finite checker really supplies a cell covering every real point before
 the final endpoint. In particular, no rational or irrational interior point is
@@ -180,8 +180,10 @@ theorem criticalIndex_bracket_of_boundarySoundness
     · rw [heq, criticalIndex_zero] at hneg
       exact (lt_irrefl (0 : ℝ)) hneg
   constructor
-  · convert hl using 1 <;> norm_num [fineLeft]
-  · convert hr using 1 <;> norm_num [fineRight]
+  · convert hl using 1
+    norm_num [fineLeft]
+  · convert hr using 1
+    norm_num [fineRight]
 
 end BinaryPair.IntervalCertificate
 '''

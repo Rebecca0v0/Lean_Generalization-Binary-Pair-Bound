@@ -27,18 +27,16 @@ theorem phi_half_formula {a : ℝ} (ha : 0 < a) : phi a (1 / 2) = 0 := by
   by_cases h : a = 1
   · rw [h, phi_one, binaryEntropy, hh, one_div, Real.log_inv]
     field_simp [hlog]
-    <;> ring
   have hsum : (1 / 2 : ℝ) ^ a + (1 / 2 : ℝ) ^ a = (2 : ℝ) ^ (1 - a) := by
     rw [Real.div_rpow zero_le_one h2.le, Real.one_rpow, Real.rpow_sub h2, Real.rpow_one]
     ring
   have hexp : Real.log 2 * ((1 - a) * (Real.log a / Real.log 2 / (a - 1))) =
       -Real.log a := by
     field_simp [hlog, sub_ne_zero.mpr h]
-    <;> ring
+    ring
   simp only [phi, if_neg h, Real.rpow_eq_pow, hh, hsum]
   rw [← Real.rpow_mul h2.le, Real.rpow_def_of_pos h2, hexp, Real.exp_neg, Real.exp_log ha]
-  field_simp [ha.ne', sub_ne_zero.mpr h.symm]
-  <;> ring
+  field_simp [ha.ne', sub_ne_zero.mpr (Ne.symm h)]
 
 /-- At index one half the exponent is two. Both square roots are valid
 at deterministic input probabilities as well. -/
@@ -62,7 +60,8 @@ theorem phi_two_formula (p : ℝ) : phi 2 p = (2 * p - 1) ^ 2 := by
     norm_num
   simp only [phi, if_neg (by norm_num : (2 : ℝ) ≠ 1), hexp, Real.rpow_eq_pow,
     Real.rpow_one, Real.rpow_two]
-  norm_num <;> ring
+  norm_num
+  ring
 
 /-- The specified inverse is the least solution on the left half-interval. -/
 theorem phiInv_two_formula {t : ℝ} (ht : t ∈ Set.Icc 0 1) :

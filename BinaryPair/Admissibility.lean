@@ -39,7 +39,7 @@ private lemma clipped_entropy_mem (B : Pair) {a : ℝ} (ha : 0 < a) :
   have hv := ChenNair.phi_mem ha B.v_mem
   have hm := unitInterval_mix B.q_mem hu hv
   refine ⟨le_max_left _ _, max_le zero_le_one ?_⟩
-  exact sub_le_of_le_add (hm.2.trans (le_add_of_nonneg_right (ChenNair.phi_mem ha B.hs).1))
+  exact (sub_le_self _ (ChenNair.phi_mem ha B.hs).1).trans hm.2
 
 /-- Move the inverse to the fixed outer index. -/
 private lemma bound_iff_fixed_argument (B : Pair) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -121,6 +121,6 @@ theorem criticalBeta_eq_two_iff {a : ℝ} (ha : a ∈ Set.Icc (1 / 2) 2) :
 theorem criticalBeta_lt_two {a : ℝ} (ha : a ∈ Set.Ico (1 / 2) 1) :
     criticalBeta a < 2 :=
   lt_of_le_of_ne (criticalBeta_le_two a) (fun he =>
-    ha.2.not_ge ((criticalBeta_eq_two_iff ⟨ha.1, by linarith [ha.2]⟩).mp he))
+    not_le_of_gt ha.2 ((criticalBeta_eq_two_iff ⟨ha.1, by linarith [ha.2]⟩).mp he))
 
 end BinaryPair

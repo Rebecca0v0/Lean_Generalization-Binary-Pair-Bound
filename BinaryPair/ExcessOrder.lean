@@ -28,10 +28,9 @@ theorem complement_ratio_le {F : ℝ → ℝ} (hF : TransferMap F)
   have hz : 0 ≤ (y - x) / (1 - x) := div_nonneg (sub_nonneg.mpr hxy) hd.le
   have hs : (1 - y) / (1 - x) + (y - x) / (1 - x) = 1 := by
     field_simp [ne_of_gt hd]
-    <;> ring
   have hm : (1 - y) / (1 - x) * x + (y - x) / (1 - x) * 1 = y := by
     field_simp [ne_of_gt hd]
-    <;> ring
+    ring
   have hj := hF.concave.2 hx (show (1 : ℝ) ∈ Set.Icc 0 1 by norm_num)
     hw hz hs
   simp only [smul_eq_mul] at hj
@@ -41,7 +40,6 @@ theorem complement_ratio_le {F : ℝ → ℝ} (hF : TransferMap F)
   have hmul : (1 - x) * ((1 - y) / (1 - x) * F x + (y - x) / (1 - x)) =
       (1 - y) * F x + (y - x) := by
     field_simp [ne_of_gt hd]
-    <;> ring
   rw [hmul] at hscaled
   apply (div_le_div_iff₀ hdF hd).mpr
   nlinarith
@@ -103,12 +101,10 @@ theorem counterexampleExcess_complement {a : ℝ} (ha : 0 < a) :
       (1 - phi a counterexampleP) -
         (1 / Real.sqrt 2) * (1 - phi a counterexampleR) := by
   have hs : Real.sqrt (2 : ℝ) ≠ 0 := by positivity
-  have hs2 := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
   have hq : counterexample.s / counterexample.q = 1 / Real.sqrt (2 : ℝ) := by
     rw [counterexample_q]
     change (1 / 2 : ℝ) / (1 / Real.sqrt 2) = 1 / Real.sqrt 2
     field_simp [hs]
-    nlinarith
   have hqmem : (1 / Real.sqrt (2 : ℝ)) ∈ Set.Icc 0 1 := by
     rw [← counterexample_q]
     exact counterexample.q_mem

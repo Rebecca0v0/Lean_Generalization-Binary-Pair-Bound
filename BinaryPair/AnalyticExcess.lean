@@ -49,7 +49,7 @@ theorem phi_analyticAt_parameter_ne_one {a p : ℝ}
       (fun b : ℝ => Real.rpow (Real.rpow p b + Real.rpow (1 - p) b)
         ((Real.log b / Real.log 2) / (b - 1))) a := by
     have hsum := (hpow hp_pos).fun_add (hpow hp'_pos)
-    apply (((hlog hsum_pos).comp' hsum).fun_mul hexponent).rexp'.congr
+    apply (((hlog hsum_pos).comp_of_eq' hsum rfl).fun_mul hexponent).rexp'.congr
     filter_upwards with b
     exact (Real.rpow_def_of_pos
       (add_pos (Real.rpow_pos_of_pos hp_pos b) (Real.rpow_pos_of_pos hp'_pos b)) _).symm

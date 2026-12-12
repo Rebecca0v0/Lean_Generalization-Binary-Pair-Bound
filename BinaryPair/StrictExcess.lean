@@ -92,7 +92,6 @@ theorem counterexampleExcess_factorization {a : ℝ} (ha : 0 < a) :
       (1 - phi a counterexampleR) * normalizedCounterexampleExcess a := by
   unfold normalizedCounterexampleExcess
   field_simp [ne_of_gt (counterexample_factor_pos ha)]
-  <;> ring
 
 /-- Strict decrease of the raw excess holds throughout its nonnegative
 branch, including the critical index itself. -/

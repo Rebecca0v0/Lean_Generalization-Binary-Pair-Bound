@@ -62,7 +62,6 @@ theorem counterexample_entropy :
 theorem counterexample_profile :
     profile (1 / 2) counterexample.sstar = 1 - 1 / Real.sqrt (2 : ℝ) := by
   rw [counterexample_sstar, profile_hellinger (by norm_num : (1 / 2 : ℝ) ∈ Set.Icc 0 1)]
-  change 1 - Real.sqrt (1 - (1 / 2 : ℝ)) = 1 - 1 / Real.sqrt (2 : ℝ)
   rw [show 1 - (1 / 2 : ℝ) = 1 / 2 by norm_num,
     Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1) 2, Real.sqrt_one]
 

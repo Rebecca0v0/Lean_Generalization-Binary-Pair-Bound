@@ -66,11 +66,13 @@ private theorem phi_centered_formula {a z : ℝ} (ha : 0 < a) (ha1 : a ≠ 1)
   have hcenter : ((2 : ℝ) ^ (1 - a)) ^ ((Real.log a / Real.log 2) / (a - 1)) = a⁻¹ := by
     rw [← Real.rpow_mul h2.le, Real.rpow_def_of_pos h2,
       show Real.log 2 * ((1 - a) * (Real.log a / Real.log 2 / (a - 1))) = -Real.log a by
-        field_simp [hlog, sub_ne_zero.mpr ha1] <;> ring,
+        field_simp [hlog, sub_ne_zero.mpr ha1]
+        ring,
       Real.exp_neg, Real.exp_log ha]
   simp only [phi, if_neg ha1, Real.rpow_eq_pow]
   rw [hsum, Real.mul_rpow (Real.rpow_nonneg h2.le _) hbase, hcenter]
-  field_simp [ha.ne', sub_ne_zero.mpr ha1, sub_ne_zero.mpr ha1.symm] <;> ring
+  field_simp [ha.ne', sub_ne_zero.mpr ha1, sub_ne_zero.mpr ha1.symm]
+  ring
 
 /-- The tangent-line bound for log at the reciprocal gives a strict gap
 even for indices arbitrarily close to one. -/
@@ -122,6 +124,7 @@ theorem phi_fourth_expansion {a : ℝ} (ha : a ∈ Set.Ico (1 / 2) 1) :
   rw [show 1 + u z = ((1 + z) ^ a + (1 - z) ^ a) / 2 by unfold u; ring]
   change _ = (a - 1)⁻¹ * (((((1 + z) ^ a + (1 - z) ^ a) / 2) ^ v) - 1) -
     a * v / 2 * z ^ 2 - a * v / 2 * _ * z ^ 4
-  field_simp [hn] <;> ring
+  field_simp [hn]
+  ring
 
 end BinaryPair

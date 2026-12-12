@@ -44,7 +44,7 @@ theorem phi_continuousAt_one {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     exact continuousAt_dslope_same.mpr Real.differentiableAt_exp
   have hc : ContinuousAt (fun a : ℝ => 1 + a * dslope Real.exp 0 (L a * v a) *
       (dslope L 1 a * v a)) 1 :=
-    continuousAt_const.add ((continuousAt_id.mul (he.comp 1 hx)).mul
+    continuousAt_const.add ((continuousAt_id.mul (he.comp_of_eq hx rfl)).mul
       ((continuousAt_dslope_same.mpr hDL.differentiableAt).mul hv))
   apply hc.congr
   filter_upwards [hD.continuousAt.preimage_mem_nhds
@@ -69,6 +69,7 @@ theorem phi_continuousAt_one {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
       sub_smul_dslope Real.exp 0 (L a * v a)
   change _ = 1 - a / (1 - a) * (Real.exp (L a * v a) - 1)
   rw [← hproduct, dslope_of_ne L h, slope_def_field, hL, sub_zero]
-  field_simp [sub_ne_zero.mpr h, sub_ne_zero.mpr h.symm] <;> ring
+  field_simp [sub_ne_zero.mpr h, sub_ne_zero.mpr (Ne.symm h)]
+  ring
 
 end BinaryPair.ChenNair

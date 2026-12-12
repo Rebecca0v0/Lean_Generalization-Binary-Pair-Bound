@@ -32,7 +32,7 @@ theorem kappa_ratio_gt_one {a : ℝ} (ha : 1 < a) : 1 < kappa a / kappa 1 := by
     unfold renyiExponent
     field_simp [ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2)),
       sub_ne_zero.mpr (ne_of_gt ha)]
-    <;> ring
+    ring
   rw [hformula]
   apply (lt_div_iff₀ (sub_pos.mpr ha)).mpr
   simpa only [one_mul] using hnum
@@ -82,7 +82,7 @@ theorem transport_lt_center_mul {a z : ℝ}
       rw [heq] at hlow
       have hid : t / z * ((kappa a / kappa 1) * z) =
           (kappa a / kappa 1) * t := by
-        field_simp [ne_of_gt hz.1] <;> ring
+        rw [mul_left_comm, div_mul_cancel₀ _ hz.1.ne']
       rw [hid] at hlow
       exact le_antisymm (transport_le_center_mul ha' ⟨ht.1, ht.2.trans hz.2⟩) hlow
     apply False.elim

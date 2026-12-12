@@ -3,7 +3,9 @@
 对所提供的五页论文 *Sharp Rényi Φ-Entropy Bounds for Binary Pairs*
 （Zijie Chen、Qianmian Guo、Chandra Nair）的 Lean 4 形式化源码。
 
-**验证状态**　当前版本已通过源码静态检查和 Python 区间复核，Lean 内核验证尚未完成。
+**验证状态**　已用 Lean 4.19.0 构建 `BinaryPair.Core`，通过 `CoreAudit.lean` 的公理检查。
+`#print axioms BinaryPair.conjecture1` 仅列出 `propext`、`Classical.choice` 和 `Quot.sound`。
+命题 3 的定量区间证书另外检查，详见下文。
 
 本轮的重点是**猜想 1**。对每个固定的 `1/2 ≤ α < 1`，沿同一条非对称弱信道路径，
 所有充分小的正参数都给出反例。结合定理 1，论文范围内有 **`S(α,2) ↔ 1 ≤ α`**。
@@ -35,7 +37,7 @@ DSBS 的 KL 系数由 Shannon 取等条件推出。
 
 ## 论文与代码对应
 
-下表列出各项证明的入口。数值证书与核心证明分开检查。
+下表列出各项证明的入口。除数值证书及其推论外，所列形式化结果均已在核心模块构建中通过。
 
 | 论文内容 | 源码入口 | 状态 |
 | --- | --- | --- |
@@ -85,9 +87,9 @@ DSBS 的 KL 系数由 Shannon 取等条件推出。
 补齐整个 `[1/2,2]` 上的严格递减。
 
 新求值器的 Python 镜像已逐段复核，全部结果落在原有 362 段导数包围及 4 个端点包围内，
-包括参数 1 的可去奇点。Lean 中每条记录使用普通 `by decide` 的有限有理数检查源码；
-Python 输出和 JSON 都不作为公理。解析论证和重现方法见
-[区间证书说明](docs/IntervalCertificate.md)。这些 `decide` 证明尚未执行。
+包括参数 1 的可去奇点。Lean 已验证区间划分的覆盖性和记录的端点符号。
+将各段包围与真实解析函数联系起来的逐行重放尚未全部完成。Python 输出和 JSON 均不作为公理。
+详见[区间证书说明](docs/IntervalCertificate.md)。
 
 ## 为保证陈述正确所做的修正
 
@@ -121,7 +123,7 @@ python3 scripts/export_analytic_certificate.py --check
 第四个重放新的解析检查算法，并核对程序及带证明字段的数据导出一致。
 **这些检查不检查 Lean 语法、类型、证明项或内核正确性。**
 
-依赖版本记录在 `lake-manifest.json`。可按需要选择构建目标。
+依赖版本记录在 `lake-manifest.json`。本次已执行下面三个核心检查命令。
 `lake exe cache get` 为可选的 mathlib 加速步骤，无法获取预编译缓存时 Lake 可从源码构建。
 
 ```sh

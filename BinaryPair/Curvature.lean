@@ -43,7 +43,8 @@ lemma phi_of_ne_one (a : ℝ) (ha : a ≠ 1) :
       (Real.rpow (renyiSum a p) (renyiExponent a) - 1)) := by
   ext p
   simp only [phi, if_neg ha, renyiSum, renyiExponent]
-  field_simp [sub_ne_zero.mpr ha, sub_ne_zero.mpr (Ne.symm ha)] <;> ring
+  field_simp [sub_ne_zero.mpr ha, sub_ne_zero.mpr (Ne.symm ha)]
+  ring
 
 lemma hasDerivAt_renyiSum (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (renyiSum a) (renyiSumFirst a p) p := by
@@ -52,7 +53,9 @@ lemma hasDerivAt_renyiSum (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     (p := a) (Or.inl (ne_of_gt (sub_pos.mpr hp.2)))
   have h := hx.add hy
   change HasDerivAt (renyiSum a) _ p at h
-  convert h using 1 <;> simp only [renyiSumFirst] <;> ring
+  convert h using 1
+  simp only [renyiSumFirst, Real.rpow_eq_pow]
+  ring
 
 lemma hasDerivAt_renyiSumFirst (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (renyiSumFirst a) (renyiSumSecond a p) p := by
@@ -62,7 +65,9 @@ lemma hasDerivAt_renyiSumFirst (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ)
   have h := (hx.sub hy).const_mul a
   change HasDerivAt (renyiSumFirst a) _ p at h
   have he : a - 1 - 1 = a - 2 := by ring
-  convert h using 1 <;> simp only [renyiSumSecond, he] <;> ring
+  convert h using 1
+  simp only [renyiSumSecond, he, Real.rpow_eq_pow]
+  ring
 
 /-- First derivative of the actual family away from its separately defined
 Shannon index. No new analytic hypothesis is hidden in the formula. -/
@@ -75,7 +80,9 @@ theorem hasDerivAt_phi {a p : ℝ} (ha : a ≠ 1) (hp : p ∈ Set.Ioo (0 : ℝ) 
   change HasDerivAt (fun p => 1 + a / (a - 1) *
     (Real.rpow (renyiSum a p) (renyiExponent a) - 1)) _ p at h
   rw [← phi_of_ne_one a ha] at h
-  convert h using 1 <;> simp only [renyiFirst] <;> ring
+  convert h using 1
+  simp only [renyiFirst, Real.rpow_eq_pow]
+  ring
 
 lemma renyi_rpow_step (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     Real.rpow (renyiSum a p) (renyiExponent a - 1) =
@@ -92,8 +99,9 @@ lemma hasDerivAt_renyiFirst (a : ℝ) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1)
     (a / (a - 1) * renyiExponent a)
   change HasDerivAt (renyiFirst a) _ p at h
   have he : renyiExponent a - 1 - 1 = renyiExponent a - 2 := by ring
-  convert h using 1 <;> simp only [renyiSecond, he, ← Real.rpow_eq_pow,
-    renyi_rpow_step a hp] <;> ring
+  convert h using 1
+  simp only [renyiSecond, he, ← Real.rpow_eq_pow, renyi_rpow_step a hp]
+  ring
 
 theorem deriv_phi {a p : ℝ} (ha : a ≠ 1) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     deriv (phi a) p = renyiFirst a p := (hasDerivAt_phi ha hp).deriv
@@ -137,7 +145,8 @@ lemma renyi_center_power {a : ℝ} (ha0 : 0 < a) (ha : a ≠ 1) :
     (Real.rpow (renyiSum a (1 / 2)) (renyiExponent a) - 1) = 0 at h
   apply (eq_div_iff (ne_of_gt ha0)).mpr
   field_simp [sub_ne_zero.mpr ha] at h
-  nlinarith [h]
+  rw [Real.rpow_eq_pow]
+  linarith only [h]
 
 /-- The center curvature is 4αv_α. -/
 theorem kappa_of_ne_one {a : ℝ} (ha0 : 0 < a) (ha : a ≠ 1) :
@@ -149,13 +158,15 @@ theorem kappa_of_ne_one {a : ℝ} (ha0 : 0 < a) (ha : a ≠ 1) :
   have hc : renyiSum a (1 / 2) ^ renyiExponent a = 1 / a := renyi_center_power ha0 ha
   simp only [renyiSumFirst_half, renyiSumSecond_half, Real.rpow_eq_pow,
     Real.rpow_sub hS (renyiExponent a) 2, Real.rpow_two, hc]
-  field_simp [ne_of_gt ha0, ne_of_gt hS, sub_ne_zero.mpr ha] <;> ring
+  field_simp [ne_of_gt ha0, ne_of_gt hS, sub_ne_zero.mpr ha]
+  ring
 
 theorem kappa_one : kappa 1 = 4 / Real.log 2 := by
   rw [kappa, deriv2_phi_one (by norm_num : (1 / 2 : ℝ) ∈ Set.Ioo 0 1)]
   unfold shannonSecond
   have hl : Real.log (2 : ℝ) ≠ 0 := ne_of_gt (Real.log_pos (by norm_num))
-  field_simp [hl] <;> ring
+  field_simp [hl]
+  ring
 
 /-- The normalizing curvature is strictly positive at every positive index. -/
 theorem kappa_pos {a : ℝ} (ha0 : 0 < a) : 0 < kappa a := by
@@ -169,7 +180,8 @@ theorem kappa_pos {a : ℝ} (ha0 : 0 < a) : 0 < kappa a := by
 theorem curvatureRatio_half {a : ℝ} (ha0 : 0 < a) : curvatureRatio a (1 / 2) = 1 := by
   unfold curvatureRatio
   change 4 * (1 / 2 : ℝ) * (1 - 1 / 2) * kappa a / kappa a = 1
-  field_simp [ne_of_gt (kappa_pos ha0)] <;> ring
+  field_simp [ne_of_gt (kappa_pos ha0)]
+  ring
 
 /-- The rational-real-power expression needed for the boundary analysis.
 All derivative and center-normalization factors have already been discharged. -/
@@ -184,7 +196,8 @@ theorem curvatureRatio_formula {a p : ℝ} (ha0 : 0 < a) (ha : a ≠ 1)
   unfold curvatureRatio
   rw [deriv2_phi ha hp, kappa_of_ne_one ha0 ha]
   unfold renyiSecond renyiSumFirst renyiSumSecond
-  field_simp [ne_of_gt ha0, ne_of_gt (renyiExponent_pos ha0 ha), sub_ne_zero.mpr ha] <;> ring
+  field_simp [ne_of_gt ha0, ne_of_gt (renyiExponent_pos ha0 ha), sub_ne_zero.mpr ha]
+  ring
 
 /-- The Shannon member has ratio one at every interior input, as noted after
 (18). This is the necessary exception to the printed uniqueness statement. -/
@@ -207,7 +220,9 @@ theorem deriv2_phi_two {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
   have hS := ne_of_gt (renyiSum_pos 2 hp)
   unfold renyiSecond renyiSumSecond
   rw [renyiExponent_two]
-  norm_num [Real.rpow_neg_one, Real.rpow_zero] <;> field_simp [hS] <;> ring
+  norm_num [Real.rpow_neg_one, Real.rpow_zero]
+  field_simp [hS]
+  ring
 
 /-- Equation (17) at the variance endpoint. -/
 theorem curvatureRatio_two {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :

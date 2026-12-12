@@ -34,8 +34,7 @@ lemma profile_input_mem {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
     (1 - Real.sqrt t) / 2 ∈ Set.Icc 0 (1 / 2) := by
   have hn := Real.sqrt_nonneg t
   have hu : Real.sqrt t ≤ 1 := by
-    have := Real.sq_sqrt ht.1
-    nlinarith
+    simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt ht.2
   constructor <;> linarith
 
 end BinaryPair

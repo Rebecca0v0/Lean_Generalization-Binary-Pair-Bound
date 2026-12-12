@@ -214,7 +214,8 @@ lemma coefficient_tendsto (W : WeakChannel) (a : ℝ) :
       (W.s ^ 2 * (1 - W.s) ^ 2 / (W.c₀ * (1 - W.c₀))) =
       deriv (deriv (phi a)) W.s * W.s ^ 2 * (1 - W.s) ^ 2 /
         (2 * W.c₀ * (1 - W.c₀)) := by
-    field_simp [ne_of_gt W.hc₀.1, ne_of_gt (sub_pos.mpr W.hc₀.2)] <;> ring
+    field_simp [ne_of_gt W.hc₀.1, ne_of_gt (sub_pos.mpr W.hc₀.2)]
+    ring
   rw [he] at h
   exact h
 
@@ -234,7 +235,7 @@ theorem entropy_div_square_tendsto (W : WeakChannel) (a : ℝ) :
   apply Tendsto.congr' ?_ (by simpa only [add_zero] using hs)
   filter_upwards [self_mem_nhdsWithin] with k hk
   have hk0 : k ≠ 0 := ne_of_gt hk
-  field_simp [hk0] <;> ring
+  field_simp [hk0]
 
 end WeakChannel
 end

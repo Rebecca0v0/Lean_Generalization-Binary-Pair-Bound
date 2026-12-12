@@ -58,7 +58,8 @@ theorem phi_quadraticResidual_isLittleO (a : ℝ) {s : ℝ}
     ext p
     simp only [taylorWithinEval_succ, taylor_within_zero_eval, hD,
       iteratedDeriv_succ, iteratedDeriv_zero, smul_eq_mul]
-    norm_num [Nat.factorial] <;> ring
+    norm_num [Nat.factorial]
+    ring
   rw [he] at ht
   exact ht
 
@@ -95,7 +96,7 @@ theorem phi_div_center_square_tendsto {a : ℝ} (ha : 0 < a) :
       =ᶠ[𝓝[≠] (1 / 2 : ℝ)] (fun p => phi a p / (p - 1 / 2) ^ 2) := by
     filter_upwards [self_mem_nhdsWithin] with p hp
     have hne : p - 1 / 2 ≠ 0 := sub_ne_zero.mpr (by simpa using hp)
-    field_simp [hne] <;> ring
+    simp only [sub_div, mul_div_cancel_right₀ _ (pow_ne_zero 2 hne), sub_add_cancel]
   exact Tendsto.congr' heq (by simpa only [zero_add] using hsum)
 
 /-- The center ratio limit for the concrete functions, valid at every
@@ -112,12 +113,8 @@ theorem phi_ratio_tendsto_center {a : ℝ} (ha : 0 < a) :
       =ᶠ[𝓝[≠] (1 / 2 : ℝ)] (fun p => phi a p / phi 1 p) := by
     filter_upwards [self_mem_nhdsWithin] with p hp
     have hne : p - 1 / 2 ≠ 0 := sub_ne_zero.mpr (by simpa using hp)
-    by_cases hphi : phi 1 p = 0
-    · simp [hphi]
-    · field_simp [hne, hphi] <;> ring
-  have hconst : (kappa a / 2) / (kappa 1 / 2) = kappa a / kappa 1 := by
-    field_simp [hk] <;> ring
-  rw [hconst] at h
+    exact div_div_div_cancel_right₀ (pow_ne_zero 2 hne) _ _
+  rw [div_div_div_cancel_right₀ (by norm_num : (2 : ℝ) ≠ 0)] at h
   exact Tendsto.congr' heq h
 
 end
