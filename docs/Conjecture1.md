@@ -96,13 +96,15 @@ $$
 
 ## 5. 对可行指数的推论
 
-[Admissibility.lean](../BinaryPair/Admissibility.lean) 将上述反例与原来的定理 1 结合，得到在 $[1/2,2]$ 上 $S(\alpha,2)\iff\alpha\geq1$。这一步的正向界使用参考文献的结果。
+[Admissibility.lean](../BinaryPair/Admissibility.lean) 将上述反例与原来的定理 1 结合，得到在 $[1/2,2]$ 上 $S(\alpha,2)\iff\alpha\geq1$。其中 $\alpha\geq1$ 时的上界使用参考文献的结果。
 
-对固定的 $\alpha$，令 $\beta_c$ 为 $[1/2,2]$ 内所有可行内指数的上确界。为证明闭性，对每一个二元对取 $p=\Phi_\alpha^{-1}(\max(0,H_{\Phi_\alpha}))$，则原不等式等价于 $\Phi_\beta(p)\leq s^\ast$。此时 $p$ 与 $\beta$ 无关，可直接用参数连续性。可行集因此闭且向下封闭，非空时最大值属于集合。若集合为空，Lean 的实数上确界约定给出 0。两种情形都满足
+对固定的 $\alpha$，令 $\beta_c$ 为 $[1/2,2]$ 内所有可行内指数的上确界。为证明闭性，对每一个二元对取 $p=\Phi_\alpha^{-1}(\max(0,H_{\Phi_\alpha}))$，则原不等式等价于 $\Phi_\beta(p)\leq s^\ast$。此时 $p$ 与 $\beta$ 无关，可直接用参数连续性。可行集因此闭且向下封闭。[Hellinger 端点证明](HellingerEndpoint.md) 与定理 3 保证了论文范围内该集合含有 $1/2$，所以最大值一定属于集合。于是
 
 $$
 S(\alpha,\beta)\iff \beta\leq\beta_c(\alpha)
 \qquad (1/2\leq \beta\leq2).
 $$
 
-由定理 3 得 $\beta_c$ 非递减，而且 $\beta_c(\alpha)=2$ 当且仅当 $\alpha\geq1$。这里没有假定任意下半区间的可行集都非空，也没有使用数值表格来确定 $\beta_c$。
+由定理 3 得 $\beta_c$ 非递减，而且 $\beta_c(\alpha)=2$ 当且仅当 $\alpha\geq1$。在 $1/2\leq\alpha<1$ 时，严格界 $\beta_c(\alpha)<2$ 单独由闭性和反例推出，未使用任何文献假设。
+
+还可以固定任意 $a_0\in[1/2,1)$。由 [FeasibleRegion.lean](../BinaryPair/FeasibleRegion.lean) 中的 `exists_uniform_violation`，存在同一个二元对和 $2$ 的一个邻域，使该二元对对所有 $1/2\leq\alpha\leq a_0$ 以及邻域中的所有 $\beta$ 都违反式 (24)。这里先用前述固定自变量的等价形式在 $a_0$ 处保留严格不等式，再用转移定理的逆否命题将违反范围延伸到更小的外指数。此结论并未把 $a_0$ 取成 $1$。

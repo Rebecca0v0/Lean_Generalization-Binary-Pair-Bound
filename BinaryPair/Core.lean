@@ -12,7 +12,7 @@ import BinaryPair.CurvatureTaylor
 import BinaryPair.CurvatureClassification
 import BinaryPair.WeakChannel
 import BinaryPair.ChiSquare
-import BinaryPair.Admissibility
+import BinaryPair.FeasibleRegion
 
 /-! The main inequalities, asymptotics, qualitative threshold and Conjecture 1.
 This target can be checked independently of the decimal interval certificates. -/

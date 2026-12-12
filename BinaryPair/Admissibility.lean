@@ -12,6 +12,7 @@ of Φ at a fixed probability, even though (24) involves a varying inverse.
 -/
 
 namespace BinaryPair
+open Filter Topology
 
 /-- The sharp profile based on the KL coefficient works exactly for indices
 at least one in the manuscript's range. -/
@@ -118,9 +119,37 @@ theorem criticalBeta_eq_two_iff {a : ℝ} (ha : a ∈ Set.Icc (1 / 2) 2) :
     (by linarith [ha.1] : 0 < a) (by norm_num)]
   exact ⟨fun h => h.ge, fun h => le_antisymm (criticalBeta_le_two a) h⟩
 
+/-- Even when nonemptiness of the section is unknown, the strict gap
+below two follows from closedness and the counterexample alone. -/
 theorem criticalBeta_lt_two {a : ℝ} (ha : a ∈ Set.Ico (1 / 2) 1) :
-    criticalBeta a < 2 :=
-  lt_of_le_of_ne (criticalBeta_le_two a) (fun he =>
-    not_le_of_gt ha.2 ((criticalBeta_eq_two_iff ⟨ha.1, by linarith [ha.2]⟩).mp he))
+    criticalBeta a < 2 := by
+  apply lt_of_le_of_ne (criticalBeta_le_two a)
+  intro he
+  rcases (admissibleIndices a).eq_empty_or_nonempty with h | h
+  · rw [criticalBeta, h, Real.sSup_empty] at he
+    norm_num at he
+  have hm := (criticalBeta_isGreatest (by linarith [ha.1] : 0 < a) h).1
+  rw [he] at hm
+  exact conjecture1 a ha hm.2
+
+/-- A single pair witnessing the failure of S(a,2) also witnesses
+failure for all inner indices sufficiently close to two. No transfer or
+Shannon bound is needed to pass to this neighborhood. -/
+theorem exists_pair_violating_near_two {a : ℝ} (ha : a ∈ Set.Ico (1 / 2) 1) :
+    ∃ B : Pair, ∀ᶠ b : ℝ in 𝓝 2,
+      phi a (phiInv b B.sstar) < B.entropy (phi a) := by
+  have ha0 : 0 < a := by linarith [ha.1]
+  obtain ⟨B, hB⟩ := not_forall.mp (conjecture1 a ha)
+  refine ⟨B, ?_⟩
+  let p := phiInv a (max 0 (B.entropy (phi a)))
+  have hp := ChenNair.inv_mem ha0 (clipped_entropy_mem B ha0)
+  have hcont : ContinuousAt (fun b : ℝ => phi b p) 2 :=
+    phi_continuousAt_parameter (by norm_num)
+      ⟨hp.1, by linarith [show p ≤ 1 / 2 from hp.2]⟩
+  have hlt : B.sstar < phi 2 p :=
+    lt_of_not_ge fun h => hB ((bound_iff_fixed_argument B ha0 (by norm_num : (0 : ℝ) < 2)).mpr h)
+  filter_upwards [hcont.eventually (Ioi_mem_nhds hlt),
+    Ioi_mem_nhds (by norm_num : (0 : ℝ) < 2)] with b h hb
+  exact lt_of_not_ge fun hle => (not_le_of_gt h) ((bound_iff_fixed_argument B ha0 hb).mp hle)
 
 end BinaryPair

@@ -64,7 +64,7 @@ for module in graph:
 
 # These proofs are meant to depend only on the concrete definitions and mathlib.
 for module in ["BinaryPair.Conjecture", "BinaryPair.KLRange", "BinaryPair.Inverse",
-               "BinaryPair.ShannonLimit"]:
+               "BinaryPair.ShannonLimit", "BinaryPair.HellingerKL"]:
     dependencies = set()
     visit(module, set(), dependencies)
     assert "BinaryPair.Trusted" not in dependencies, f"Unexpected paper assumption import in {module}"
