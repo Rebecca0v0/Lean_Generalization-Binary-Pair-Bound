@@ -79,11 +79,11 @@ of `[1/2,2]`, including the regularized index one. The `Certificate*` modules no
 prove the real soundness of its rounded arithmetic, exponential and relative
 series bounds, checked logarithm hints, and actual derivative formulas. Concrete
 proof-carrying rows validate the original 362 derivative records and four boundary
-records using ordinary `by decide` scripts. `Proposition3.lean` supplies both
-formerly explicit soundness arguments and concludes full strict decrease and
-`0.87301452 < criticalIndex < 0.87301453`. See
+records using `by decide +kernel`. `DecimalBracket.lean` supplies boundary
+soundness and concludes `0.87301452 < criticalIndex < 0.87301453` using the
+qualitative sign theorem. `Proposition3.lean` supplies derivative soundness
+and concludes full strict decrease. See
 [IntervalCertificate.md](IntervalCertificate.md) for the full proof chain.
-These source proofs, including `decide`, remain unexecuted as requested.
 
 ## Curvature and the sub-Shannon singularity
 

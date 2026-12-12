@@ -1,4 +1,5 @@
-import Mathlib
+import BinaryPair.Basic
+import Mathlib.Data.Rat.Floor
 
 /-!
 # Sound rational interval arithmetic
@@ -142,7 +143,7 @@ lemma mem_recip {I : Interval} {x : ℝ} (hx : I.Mem x)
 
 lemma mem_div {I J : Interval} {x y : ℝ} (hx : I.Mem x) (hy : J.Mem y)
     (hJ : J.AvoidsZero) : (I.div J).Mem (x / y) := by
-  simpa only [one_div, div_eq_mul_inv] using mem_mul hx (mem_recip hy hJ)
+  simpa only [div_eq_mul_inv, one_mul] using mem_mul hx (mem_recip hy hJ)
 
 lemma mem_pow {I : Interval} {x : ℝ} (hx : I.Mem x) (n : ℕ) :
     (I.pow n).Mem (x ^ n) := by
@@ -199,7 +200,7 @@ lemma mem_rrecip (p : ℕ) {I : Interval} {x : ℝ} (hx : I.Mem x)
 lemma mem_rdiv (p : ℕ) {I J : Interval} {x y : ℝ}
     (hx : I.Mem x) (hy : J.Mem y) (hJ : J.AvoidsZero) :
     (I.rdiv p J).Mem (x / y) := by
-  simpa only [one_div, div_eq_mul_inv] using mem_rmul p hx (mem_rrecip p hy hJ)
+  simpa only [div_eq_mul_inv, one_mul] using mem_rmul p hx (mem_rrecip p hy hJ)
 lemma mem_rpow (p : ℕ) {I : Interval} {x : ℝ} (hx : I.Mem x) (n : ℕ) :
     (I.rpow p n).Mem (x ^ n) := mem_round p (mem_pow hx n)
 

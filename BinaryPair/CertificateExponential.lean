@@ -1,4 +1,5 @@
 import BinaryPair.CertificateInterval
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Checked exponential and logarithm enclosures
@@ -62,7 +63,7 @@ theorem mem_expPoint {q : ℚ} (hq : |q| ≤ 8) :
   have h := mem_squareIter_exp (Interval.mem_round 128 (mem_expSmall hsmall)) 6
   have he : (((2 : ℕ) ^ 6 : ℕ) : ℝ) * ((q / 64 : ℚ) : ℝ) = (q : ℝ) := by
     push_cast
-    norm_num <;> ring
+    ring
   rw [he] at h
   exact h
 

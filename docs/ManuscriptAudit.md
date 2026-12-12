@@ -150,8 +150,8 @@ treated by convergent series, not skipped. The `Certificate*` modules now provid
 proof scripts for real interval soundness, series identities and tails, the
 actual derivative formulas, and all finite checks. `Proposition3.lean` derives
 the full proposition and the exact decimal bracket without an additional
-soundness premise. The calculation has been independently replayed; the Lean
-proof scripts have not been compiled or run. See
+soundness premise. The derivative replay and the four boundary computations
+are separate Lake targets. See
 [IntervalCertificate.md](IntervalCertificate.md).
 
 The exact radical inequality in Proposition 2 is a different matter: it
@@ -172,6 +172,8 @@ separate from the proven transfer statements and the exact counterexample.
 A later [analytic argument](Conjecture1.md) treats Conjecture 1 using an
 asymmetric family of weak channels. It applies separately to each fixed
 index below one. The single Z-channel in Proposition 3 continues to have
-its own, smaller failure interval. `Admissibility.lean` also shows that a
-nonempty set of admissible inner indices in [1/2,2] is closed and has a
-greatest element, independently of the numerical searches.
+its own, smaller failure interval. [The Hellinger endpoint proof](HellingerEndpoint.md) and Theorem 3
+establish that every inner section contains 1/2. `Admissibility.lean` and
+`FeasibleRegion.lean` identify each section as a closed interval with a
+greatest element. The full feasible region is compact, and the greatest
+inner index is nondecreasing and right continuous in the outer index.

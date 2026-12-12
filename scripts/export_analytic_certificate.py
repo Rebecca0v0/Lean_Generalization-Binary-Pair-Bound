@@ -213,7 +213,7 @@ def render_programs(templates):
 import BinaryPair.CertificateFormula
 
 /-! Generated arithmetic programs. Hints affect checked interval evaluation,
-but never the real denotation of a program. No Lean execution was performed. -/
+but never the real denotation of a program. The real denotation is checked below. -/
 namespace BinaryPair.Certificate
 set_option maxRecDepth 32768
 
@@ -243,7 +243,7 @@ theorem parameterR_sound : parameterR.Mem counterexampleR := by
 theorem parameterP_sound : parameterP.Mem counterexampleP := by
   simpa only [counterexampleP, Rat.cast_ofNat] using
     Interval.mem_rdiv 128 parameterR_sound (Interval.mem_rpoint 128 2)
-      (by decide : (Interval.rpoint 128 2).AvoidsZero)
+      (by decide +kernel : (Interval.rpoint 128 2).AvoidsZero)
 
 noncomputable def realEnv (a : ℝ) : ℕ → ℝ
   | 0 => a
@@ -280,13 +280,13 @@ theorem directDerivativeProgram_denote (hints : List Interval) (a : ℝ) :
     Expr.denote (realEnv a) (directDerivativeProgram hints) = excessDirectPrime a := by
   norm_num [directDerivativeProgram, Expr.denote, realEnv, Function.update_apply,
     excessDirectPrime, psiDirectPrime, directPower, directExponent, powerSum,
-    meanLog, powerSumPrime] <;> ring
+    meanLog, powerSumPrime]
 
 theorem regularDerivativeProgram_denote (hints : List Interval) (a : ℝ) :
     Expr.denote (realEnv a) (regularDerivativeProgram hints) = excessRegularPrime a := by
   norm_num [regularDerivativeProgram, Expr.denote, realEnv, Function.update_apply,
     excessRegularPrime, psiRegularPrime, regularV, regularVPrime, regularT,
-    regularTPrime, exprel, exprelPrime, log1prel, log1prelPrime] <;> ring
+    regularTPrime, exprel, exprelPrime, log1prel, log1prelPrime]
 
 theorem derivativeProgram_denote (regular : Bool) (hints : List Interval) (a : ℝ) :
     Expr.denote (realEnv a) (derivativeProgram regular hints) =
@@ -298,55 +298,85 @@ theorem valueProgram_denote (hints : List Interval) (a : ℝ) :
     Expr.denote (realEnv a) (valueProgram hints) = excessRegular a := by
   norm_num [valueProgram, Expr.denote, realEnv, Function.update_apply,
     excessRegular, psiRegular, regularV, regularT,
-    exprel, log1prel] <;> ring
+    exprel, log1prel]
 
 end BinaryPair.Certificate
 '''
     return prefix
 
 
-def render_replay(data, rows, boundary):
-    text = '''import BinaryPair.CertificateReplayBase
+def proof_header(dependency):
+    return f"""import BinaryPair.{dependency}
 
-/-! Generated proof-carrying data. Every `checked` field is a finite rational
-calculation using ordinary `decide`. These proof scripts have not been run.
-The actual analytic soundness is supplied by CertificateExpr, not by Python. -/
+/-! Generated rational data. Lean checks each row by kernel reduction.
+Keep evaluation synchronous within a file to bound memory consumption. -/
 namespace BinaryPair.Certificate
 set_option maxRecDepth 32768
 set_option maxHeartbeats 0
+set_option Elab.async false
 
-'''
+"""
+
+
+def render_replay(data, rows, boundary):
+    # Give the 32 more expensive removable-formula cells their own batches.
+    # Four independent chains limit the number of concurrent kernel checks.
+    batches = [0, 32, 64, 96, 128, 136, 144, 152, 160,
+               186, 212, 238, 264, 289, 314, 339, 362]
+    assert len(rows) == batches[-1]
+    assert all(reg == (128 <= i < 160) for i, (reg, _, _) in enumerate(rows))
+    # Stagger the memory-intensive batches 4–7 across the four chains.
+    chains = [(0, 4, 8, 12), (1, 5, 9, 13), (2, 10, 14, 6), (3, 11, 15, 7)]
+    assert sorted(i for chain in chains for i in chain) == list(range(len(batches) - 1))
+    previous = {j: i for chain in chains for i, j in zip(chain, chain[1:])}
+    modules = {}
+    batch = 0
+    footer = "end BinaryPair.Certificate\n"
+
+    def name(i):
+        return f"CertificateRows{i:02d}"
+
     for idx, (raw, (reg, hints, _)) in enumerate(zip(data["derivative_partition"], rows)):
+        if idx == batches[batch]:
+            dependency = name(previous[batch]) if batch in previous else "CertificateReplayBase"
+            text = proof_header(dependency)
         lo, hi = map(Q, raw["alpha"])
         dl, du = map(Q, raw["derivative"])
         text += f"def derivativeProof{idx:03d} : DerivativeProof where\n"
         text += f"  cell := ⟨{rat(lo)}, {rat(hi)}, {rat(dl)}, {rat(du)}⟩\n"
         text += f"  regular := {str(reg).lower()}\n  hints := [\n"
         text += ",\n".join("    " + interval(h) for h in hints) + "]\n"
-        text += "  checked := by decide\n\n"
+        text += "  checked := by decide +kernel\n\n"
+        if idx + 1 == batches[batch + 1]:
+            modules[name(batch)] = text + footer
+            batch += 1
+    text = "".join(f"import BinaryPair.{name(chain[-1])}\n" for chain in chains)
+    text += proof_header("CertificateBoundary")
     text += "def derivativeProofs : List DerivativeProof := [\n  "
     text += ",\n  ".join(f"derivativeProof{i:03d}" for i in range(len(rows))) + "]\n\n"
     text += '''theorem derivativeProofs_cells_eq :
     derivativeProofs.map DerivativeProof.cell = IntervalCertificate.derivativePartition := by
-  decide
+  decide +kernel
 
 '''
+    modules["CertificateReplay"] = text + footer
+    text = proof_header("CertificateReplayBase")
     for idx, (raw, (_, hints, _)) in enumerate(zip(data["root_bracket_signs"], boundary)):
         a = Q(raw["alpha"])
         lo, hi = map(Q, raw["excess"])
         text += f"def boundaryProof{idx} : BoundaryProof where\n"
         text += f"  cell := ⟨{rat(a)}, {rat(lo)}, {rat(hi)}⟩\n  hints := [\n"
         text += ",\n".join("    " + interval(h) for h in hints) + "]\n"
-        text += "  checked := by decide\n\n"
+        text += "  checked := by decide +kernel\n\n"
     text += "def boundaryProofs : List BoundaryProof := [\n  "
     text += ", ".join(f"boundaryProof{i}" for i in range(len(boundary))) + "]\n\n"
     text += '''theorem boundaryProofs_cells_eq :
     boundaryProofs.map BoundaryProof.cell = IntervalCertificate.boundaryCells := by
-  decide
+  decide +kernel
 
-end BinaryPair.Certificate
 '''
-    return text
+    modules["CertificateBoundary"] = text + footer
+    return modules
 
 
 def main():
@@ -389,15 +419,16 @@ def main():
         return
     outputs = {
         ROOT / "BinaryPair/CertificatePrograms.lean": render_programs(templates),
-        ROOT / "BinaryPair/CertificateReplay.lean": render_replay(data, rows, boundary),
+        **{ROOT / f"BinaryPair/{name}.lean": contents
+           for name, contents in render_replay(data, rows, boundary).items()},
     }
     for path, contents in outputs.items():
         if args.check:
             assert path.read_text() == contents, f"Out-of-date generated file: {path}"
-        else:
+        elif not path.exists() or path.read_text() != contents:
             path.write_text(contents)
     print("Checked deterministic exports." if args.check else "Exported Lean programs and proof-carrying data.")
-    print("No Lean/Lake execution performed; proof elaboration and kernel checking remain unexecuted.")
+    print("The exporter only checks the Python calculations and generated source. Run Lake to check the Lean proofs.")
 
 
 if __name__ == "__main__":

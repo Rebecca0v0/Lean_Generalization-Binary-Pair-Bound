@@ -44,7 +44,7 @@ lemma powerSum_pos (a x : ℝ) : 0 < powerSum a x :=
 
 lemma powerSum_eq_renyiSum (a : ℝ) {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     powerSum a x = renyiSum a x := by
-  simp only [powerSum, renyiSum, Real.rpow_def_of_pos hx.1,
+  simp only [powerSum, renyiSum, Real.rpow_eq_pow, Real.rpow_def_of_pos hx.1,
     Real.rpow_def_of_pos (sub_pos.mpr hx.2), mul_comm]
 
 lemma directExponent_eq_renyiExponent (a : ℝ) :
@@ -54,7 +54,7 @@ lemma directExponent_eq_renyiExponent (a : ℝ) :
 lemma directPower_eq_rpow (a : ℝ) {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     directPower a x = Real.rpow (renyiSum a x) (renyiExponent a) := by
   rw [directPower, powerSum_eq_renyiSum a hx, directExponent_eq_renyiExponent,
-    Real.rpow_def_of_pos (renyiSum_pos a hx), mul_comm]
+    Real.rpow_eq_pow, Real.rpow_def_of_pos (renyiSum_pos a hx), mul_comm]
 
 /-- The nonsingular formula is exactly the complement of Φ. -/
 theorem psiDirect_eq_complement {a x : ℝ} (ha : a ≠ 1)
@@ -64,18 +64,23 @@ theorem psiDirect_eq_complement {a x : ℝ} (ha : a ≠ 1)
 
 lemma hasDerivAt_powerSum (a x : ℝ) :
     HasDerivAt (fun b => powerSum b x) (powerSumPrime a x) a := by
-  have hx := ((hasDerivAt_id a).mul_const (Real.log x)).exp
-  have hy := ((hasDerivAt_id a).mul_const (Real.log (1 - x))).exp
-  convert hx.add hy using 1 <;> simp only [powerSum, powerSumPrime] <;> ring
+  have hx := ((hasDerivAt_id' a).mul_const (Real.log x)).exp
+  have hy := ((hasDerivAt_id' a).mul_const (Real.log (1 - x))).exp
+  convert hx.add hy using 1
+  simp only [powerSumPrime, one_mul]
 
 lemma hasDerivAt_directExponent {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) :
     HasDerivAt directExponent (directExponentPrime a) a := by
   have hlog : Real.log (2 : ℝ) ≠ 0 := ne_of_gt (Real.log_pos (by norm_num))
   have hu : a - 1 ≠ 0 := sub_ne_zero.mpr ha1
   have h := ((Real.hasDerivAt_log (ne_of_gt ha)).div_const (Real.log 2)).div
-    ((hasDerivAt_id a).sub_const 1) hu
-  convert h using 1 <;> simp only [directExponent, directExponentPrime, div_div] <;>
-    field_simp [hlog, hu, ne_of_gt ha] <;> ring
+    ((hasDerivAt_id' a).sub_const 1) hu
+  convert h using 1
+  · funext b
+    simp only [directExponent, div_div]
+  · unfold directExponentPrime
+    field_simp [hlog, hu, ha.ne']
+    ring
 
 lemma hasDerivAt_directPower {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) (x : ℝ) :
     HasDerivAt (fun b => directPower b x)
@@ -83,7 +88,7 @@ lemma hasDerivAt_directPower {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) (x : ℝ) :
         directExponent a * meanLog a x)) a := by
   have hs := (hasDerivAt_powerSum a x).log (ne_of_gt (powerSum_pos a x))
   have h := ((hasDerivAt_directExponent ha ha1).mul hs).exp
-  convert h using 1 <;> simp only [directPower, meanLog] <;> ring
+  exact h
 
 /-- Parameter differentiation of the direct expression, with precisely the
 same cancellation as `psi_direct(..., derivative=True)` in the verifier. -/
@@ -91,11 +96,12 @@ theorem hasDerivAt_psiDirect {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) (x : ℝ) :
     HasDerivAt (fun b => psiDirect b x) (psiDirectPrime a x) a := by
   have hu : a - 1 ≠ 0 := sub_ne_zero.mpr ha1
   have hlog : Real.log (2 : ℝ) ≠ 0 := ne_of_gt (Real.log_pos (by norm_num))
-  have h := (((hasDerivAt_id a).neg).div ((hasDerivAt_id a).sub_const 1) hu).mul
+  have h := (((hasDerivAt_id' a).neg).div ((hasDerivAt_id' a).sub_const 1) hu).mul
     ((hasDerivAt_directPower ha ha1 x).sub_const 1)
-  convert h using 1 <;> simp only [psiDirect, psiDirectPrime,
-    directExponent, directExponentPrime] <;>
-    field_simp [hu, hlog, ne_of_gt ha] <;> ring
+  convert h using 1
+  simp only [psiDirectPrime, directExponent, directExponentPrime]
+  field_simp [hu, hlog, ha.ne']
+  ring
 
 /-- The direct certificate derivative is the derivative of the actual family. -/
 theorem hasDerivAt_complement_direct {a x : ℝ} (ha : 0 < a) (ha1 : a ≠ 1)
@@ -139,7 +145,7 @@ lemma mul_regularT {a x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
       _ = Real.exp (Real.log x) * Real.exp ((a - 1) * Real.log x) := by
         rw [Real.exp_log hx.1]
       _ = Real.exp (Real.log x + (a - 1) * Real.log x) := (Real.exp_add _ _).symm
-      _ = _ := by congr 1 <;> ring
+      _ = _ := by congr 1; ring
   have hyexp : (1 - x) * Real.exp ((a - 1) * Real.log (1 - x)) =
       Real.exp (a * Real.log (1 - x)) := by
     calc
@@ -147,7 +153,7 @@ lemma mul_regularT {a x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
         rw [Real.exp_log (sub_pos.mpr hx.2)]
       _ = Real.exp (Real.log (1 - x) + (a - 1) * Real.log (1 - x)) :=
         (Real.exp_add _ _).symm
-      _ = _ := by congr 1 <;> ring
+      _ = _ := by congr 1; ring
   calc
     _ = x * (((a - 1) * Real.log x) * exprel ((a - 1) * Real.log x)) +
         (1 - x) * (((a - 1) * Real.log (1 - x)) *
@@ -196,8 +202,7 @@ lemma mul_regularV {a x : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 2) (ha1 : a ≠ 1)
           Real.log 2 := by unfold regularV; ring
     _ = log1prel (a - 1) * Real.log (powerSum a x) / Real.log 2 := by rw [hlogut]
     _ = directExponent a * Real.log (powerSum a x) := by
-      rw [hlogu]
-      unfold directExponent
+      rw [hlogu, directExponent, ← div_div]
       ring
 
 /-- This equality includes the actual Shannon branch at a=1. -/
@@ -214,41 +219,48 @@ theorem psiRegular_eq_complement {a x : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 2)
       _ = -a / (a - 1) *
           (((a - 1) * regularV a x) * exprel ((a - 1) * regularV a x)) := by
         unfold psiRegular
-        field_simp [hu] <;> ring
+        field_simp [hu]
+        ring
       _ = -a / (a - 1) * (Real.exp ((a - 1) * regularV a x) - 1) := by
         rw [mul_exprel]
       _ = psiDirect a x := by rw [mul_regularV ha ha1 hx]; rfl
 
 lemma hasDerivAt_regularT (a x : ℝ) :
     HasDerivAt (fun b => regularT b x) (regularTPrime a x) a := by
-  have hu := (hasDerivAt_id a).sub_const 1
+  have hu := (hasDerivAt_id' a).sub_const 1
   have hx := (hasDerivAt_exprel ((a - 1) * Real.log x)).comp a
     (hu.mul_const (Real.log x))
   have hy := (hasDerivAt_exprel ((a - 1) * Real.log (1 - x))).comp a
     (hu.mul_const (Real.log (1 - x)))
   have h := (hx.const_mul (x * Real.log x)).add
     (hy.const_mul ((1 - x) * Real.log (1 - x)))
-  convert h using 1 <;> simp only [regularT, regularTPrime] <;> ring
+  convert h using 1
+  simp only [regularTPrime]
+  ring
 
 lemma hasDerivAt_regularV {a x : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 2)
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (fun b => regularV b x) (regularVPrime a x) a := by
-  have hu := (hasDerivAt_id a).sub_const 1
+  have hu := (hasDerivAt_id' a).sub_const 1
   have ht := hasDerivAt_regularT a x
   have hlu := (hasDerivAt_log1prel (regular_u_abs_lt_one ha)).comp a hu
   have hlut := (hasDerivAt_log1prel (regular_uT_abs_lt_one ha.1 hx)).comp a (hu.mul ht)
   have h := ((hlu.mul ht).mul hlut).div_const (Real.log 2)
-  convert h using 1 <;> simp only [regularV, regularVPrime] <;> ring
+  convert h using 1
+  simp only [regularVPrime, Function.comp_apply]
+  ring
 
 /-- The derivative evaluated by the regular branch of the verifier. -/
 theorem hasDerivAt_psiRegular {a x : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 2)
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (fun b => psiRegular b x) (psiRegularPrime a x) a := by
-  have hu := (hasDerivAt_id a).sub_const 1
+  have hu := (hasDerivAt_id' a).sub_const 1
   have hv := hasDerivAt_regularV ha hx
   have he := (hasDerivAt_exprel ((a - 1) * regularV a x)).comp a (hu.mul hv)
   have h := ((((hasDerivAt_const a (1 : ℝ)).add hu).mul hv).mul he).neg
-  convert h using 1 <;> simp only [psiRegular, psiRegularPrime] <;> ring
+  convert h using 1
+  simp only [psiRegularPrime, Function.comp_apply]
+  ring
 
 /-- The regular derivative is the derivative of Φ through its removable
 parameter, with no one-point differentiation assumption. -/

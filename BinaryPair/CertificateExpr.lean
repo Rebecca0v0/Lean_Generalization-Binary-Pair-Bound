@@ -65,7 +65,8 @@ theorem mem_relativeInterval (kind : RelativeKind) {I : Interval} {x : ℝ}
   have h := Interval.mem_radd 128
     (mem_polynomialInterval hx (relativeCoeff kind) 97)
     (Interval.mem_round 128 herror)
-  convert h using 1 <;> ring
+  convert h using 1
+  ring
 
 inductive Expr where
   | var (index : ℕ)
@@ -135,118 +136,62 @@ def eval (env : ℕ → Interval) : Expr → Option Interval
       let I ← eval env value
       eval (Function.update env n I) body
 
+private theorem checked_some {p : Prop} [Decidable p] {I J : Interval} :
+    (if p then some I else none) = some J ↔ p ∧ I = J := by
+  by_cases h : p <;> simp [h]
+
 /-- Successful evaluation encloses the actual real expression. The only
-hypothesis on input intervals is that they contain the actual input values;
-all arithmetic and analytic domain conditions are checked by `eval` itself. -/
+hypothesis on input intervals is that they contain the actual input values.
+Every domain check performed by `eval` is recovered from its successful result. -/
 theorem eval_sound {e : Expr} {env : ℕ → Interval} {values : ℕ → ℝ}
     (henv : ∀ n, (env n).Mem (values n)) {I : Interval}
     (h : eval env e = some I) : I.Mem (denote values e) := by
-  induction e generalizing env values I with
-  | var n =>
-    simp only [eval, Option.some.injEq] at h
+  induction e generalizing env values I <;>
+    simp only [eval, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def,
+      checked_some, Option.some.injEq] at h
+  case var n =>
     subst I
     exact henv n
-  | const q =>
-    simp only [eval, Option.some.injEq] at h
+  case const q =>
     subst I
     exact Interval.mem_rpoint 128 q
-  | add e f ihe ihf =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      cases hf : eval env f with
-      | none => simp [eval, he, hf] at h
-      | some F =>
-        simp only [eval, he, hf, Option.bind_some, Option.some.injEq] at h
-        subst I
-        exact Interval.mem_radd 128 (ihe henv he) (ihf henv hf)
-  | neg e ihe =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      simp only [eval, he, Option.bind_some, Option.some.injEq] at h
-      subst I
-      exact Interval.mem_rneg 128 (ihe henv he)
-  | sub e f ihe ihf =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      cases hf : eval env f with
-      | none => simp [eval, he, hf] at h
-      | some F =>
-        simp only [eval, he, hf, Option.bind_some, Option.some.injEq] at h
-        subst I
-        exact Interval.mem_rsub 128 (ihe henv he) (ihf henv hf)
-  | mul e f ihe ihf =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      cases hf : eval env f with
-      | none => simp [eval, he, hf] at h
-      | some F =>
-        simp only [eval, he, hf, Option.bind_some, Option.some.injEq] at h
-        subst I
-        exact Interval.mem_rmul 128 (ihe henv he) (ihf henv hf)
-  | div e f ihe ihf =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      cases hf : eval env f with
-      | none => simp [eval, he, hf] at h
-      | some F =>
-        by_cases hF : F.AvoidsZero
-        · simp only [eval, he, hf, Option.bind_some, if_pos hF, Option.some.injEq] at h
-          subst I
-          exact Interval.mem_rdiv 128 (ihe henv he) (ihf henv hf) hF
-        · simp [eval, he, hf, hF] at h
-  | natpow e n ihe =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      simp only [eval, he, Option.bind_some, Option.some.injEq] at h
-      subst I
-      exact Interval.mem_rpow 128 (ihe henv he) n
-  | exp e ihe =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      by_cases hE : |E.lo| ≤ 8 ∧ |E.hi| ≤ 8
-      · simp only [eval, he, Option.bind_some, if_pos hE, Option.some.injEq] at h
-        subst I
-        exact mem_expInterval (ihe henv he) hE.1 hE.2
-      · simp [eval, he, hE] at h
-  | log hint e ihe =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      by_cases hE : LogHintValid E hint
-      · simp only [eval, he, Option.bind_some, if_pos hE, Option.some.injEq] at h
-        subst I
-        exact mem_logHint (ihe henv he) hE
-      · simp [eval, he, hE] at h
-  | relative kind e ihe =>
-    cases he : eval env e with
-    | none => simp [eval, he] at h
-    | some E =>
-      by_cases hE : E.AbsBound (1 / 2)
-      · simp only [eval, he, Option.bind_some, if_pos hE, Option.some.injEq] at h
-        subst I
-        exact mem_relativeInterval kind (ihe henv he) hE
-      · simp [eval, he, hE] at h
-  | letE n value body ihvalue ihbody =>
-    cases he : eval env value with
-    | none => simp [eval, he] at h
-    | some E =>
-      have hnew : ∀ j, (Function.update env n E j).Mem
-          (Function.update values n (denote values value) j) := by
-        intro j
-        by_cases hj : j = n
-        · subst j
-          simpa only [Function.update_self] using ihvalue henv he
-        · simpa [Function.update, hj] using henv j
-      have hb : eval (Function.update env n E) body = some I := by
-        simpa only [eval, he, Option.bind_some] using h
-      exact ihbody hnew hb
+  case add e f ihe ihf =>
+    obtain ⟨E, he, F, hf, rfl⟩ := h
+    exact Interval.mem_radd 128 (ihe henv he) (ihf henv hf)
+  case neg e ihe =>
+    obtain ⟨E, he, rfl⟩ := h
+    exact Interval.mem_rneg 128 (ihe henv he)
+  case sub e f ihe ihf =>
+    obtain ⟨E, he, F, hf, rfl⟩ := h
+    exact Interval.mem_rsub 128 (ihe henv he) (ihf henv hf)
+  case mul e f ihe ihf =>
+    obtain ⟨E, he, F, hf, rfl⟩ := h
+    exact Interval.mem_rmul 128 (ihe henv he) (ihf henv hf)
+  case div e f ihe ihf =>
+    obtain ⟨E, he, F, hf, hF, rfl⟩ := h
+    exact Interval.mem_rdiv 128 (ihe henv he) (ihf henv hf) hF
+  case natpow e n ihe =>
+    obtain ⟨E, he, rfl⟩ := h
+    exact Interval.mem_rpow 128 (ihe henv he) n
+  case exp e ihe =>
+    obtain ⟨E, he, hE, rfl⟩ := h
+    exact mem_expInterval (ihe henv he) hE.1 hE.2
+  case log hint e ihe =>
+    obtain ⟨E, he, hE, rfl⟩ := h
+    exact mem_logHint (ihe henv he) hE
+  case relative kind e ihe =>
+    obtain ⟨E, he, hE, rfl⟩ := h
+    exact mem_relativeInterval kind (ihe henv he) hE
+  case letE n value body ihvalue ihbody =>
+    obtain ⟨E, he, hb⟩ := h
+    have hnew : ∀ j, (Function.update env n E j).Mem
+        (Function.update values n (denote values value) j) := by
+      intro j
+      by_cases hj : j = n
+      · subst j
+        simpa only [Function.update_self] using ihvalue henv he
+      · simpa [Function.update, hj] using henv j
+    exact ihbody hnew hb
 
 /-- A requested output interval is checked by a finite rational comparison
 after successful evaluation, so rounded exported endpoints can be widened. -/

@@ -48,28 +48,31 @@ Ordinary Lean/mathlib foundational dependencies (for example classical choice,
 propositional extensionality and quotient soundness) are separate from these
 mathematical imports. `BinaryPair/CoreAudit.lean` checks both groups against
 explicit lists using `Lean.collectAxioms`, and rejects unexpected dependencies.
-`BinaryPair/AxiomAudit.lean` prints dependencies for the full library.
+It also checks that the section and compactness theorems use at most the
+two transfer results. `BinaryPair/AxiomAudit.lean` prints dependencies for
+the full library and checks the allowed list for the numerical conclusions.
 
 `IntervalCertificate.lean` contains the external certificate as rational data,
 `decide +kernel` proofs for finite arithmetic, and a real interval
 coverage argument. It does not assert the data enclose the actual derivative.
 Its conditional bridge theorems retain analytic soundness as explicit arguments.
-`Proposition3.lean` now supplies both arguments, using the real semantics theorem
-of `CertificateExpr.lean`, the derivative identities in `CertificateFormula.lean`,
-and the finite checked rows in `CertificateReplay.lean`. The final `proposition3`
+`DecimalBracket.lean` supplies boundary soundness and `Proposition3.lean`
+supplies derivative soundness, using the real semantics theorem of
+`CertificateExpr.lean`, the derivative identities in `CertificateFormula.lean`,
+and checked rows in `CertificateBoundary.lean` and `CertificateRows*.lean`. The final `proposition3`
 and `criticalIndex_decimal_bracket` have no extra numerical soundness hypothesis.
 
 The evaluator's real interval operations and outward dyadic rounding are proved
 in `CertificateInterval.lean`. `CertificateExponential.lean` uses mathlib's
 Taylor remainder and inverse-exponential checks for log hints.
 `CertificateSpecial.lean` proves the four relative series identities, derivatives,
-and uniform polynomial tails. Each concrete row has a plain `by decide` field
+and uniform polynomial tails. Each concrete row has a `by decide +kernel` field
 checking only rational arithmetic. Python generates candidate data and rehearses
 the calculation; it is not a trusted oracle in the Lean theorem statements.
-Lean 4.19.0 has checked `BinaryPair.Core`, `BinaryPair/CoreAudit.lean`, and
-`BinaryPair.IntervalCertificate`. The last of these verifies the rational
-partition and recorded signs. The separate analytic replay of every cell
-is outside the core audit.
+The full Lean 4.19.0 build checked the partition, all 362 derivative
+enclosures and four boundary enclosures. `BinaryPair.DecimalBracket` uses
+the boundary rows and qualitative sign theorem. It can be checked separately
+from the derivative row computations required by `BinaryPair.Proposition3`.
 
 ## Model conventions
 
@@ -91,10 +94,14 @@ outside its specified interval is used.
 
 ## Scope
 
-The critical inner index describes a downward-closed set in the specified
-parameter interval. Attainment is conditional on nonemptiness. Computed values
-in the paper's numerical tables have no role in this argument.
-See [the counterexample derivation](Conjecture1.md).
+The two endpoint inputs of the KL supremum suffice to prove
+`admissible_half_half` without any paper axioms. The two transfer results
+then imply that each inner section contains 1/2. They also suffice for
+attainment, monotonicity, right continuity and compactness of the feasible
+region. The strict gap below two for a fixed sub-Shannon index follows
+from closedness and the counterexample alone. No numerical table enters
+these arguments. See [the counterexample derivation](Conjecture1.md)
+and [the Hellinger comparison](HellingerEndpoint.md).
 
 Sources: [Guo v1](https://arxiv.org/abs/2611.02392v1),
 [Chen–Nair author version](https://chandra.ie.cuhk.edu.hk/pub/papers/HC/BF-conj.pdf).

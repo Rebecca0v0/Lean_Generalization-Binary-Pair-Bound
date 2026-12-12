@@ -3,8 +3,9 @@
 The original Python calculation supplies a reproducible rational certificate.
 The added Lean modules now prove the arithmetic and analytic soundness of a
 checker that validates every original enclosure and derives Proposition 3.
-Lean 4.19.0 checked the partition, recorded signs and conditional bridges in
-`BinaryPair.IntervalCertificate`. The complete analytic replay is separate.
+Lean 4.19.0 checked the full proof chain, including the 362 derivative
+enclosures, four boundary enclosures, partition coverage, and equality
+of the projected lists with the original certificate data.
 Neither Python output nor JSON data is inserted into `Trusted.lean` or accepted
 as an external proof term.
 
@@ -30,13 +31,14 @@ the JSON and records its SHA-256 digest. Its `--check` option checks that the
 generated source matches the JSON; neither exporter command invokes Lean or
 validates an analytic enclosure theorem.
 
-The analytic exporter writes `CertificatePrograms.lean` and
-`CertificateReplay.lean`. It also rehearses the new checked evaluator with exact
+The analytic exporter writes `CertificatePrograms.lean`,
+`CertificateRows00.lean` through `CertificateRows15.lean`,
+`CertificateBoundary.lean` and `CertificateReplay.lean`. It also rehearses the new checked evaluator with exact
 rational arithmetic and verifies containment in all 362 original derivative
 records and all four original boundary records. This generator rehearsal is
-separate from executing the generated Lean `by decide` proof scripts, which has
-not been done. The two evaluators use different but compatible analytic bounds;
-the original Python algorithm is documented first, and the Lean checker below.
+separate from the generated Lean proofs. The two evaluators use different
+but compatible analytic bounds. The original Python algorithm is documented
+first, followed by the Lean checker.
 
 The certificate records strict signs at the original requested endpoints
 `0.87301` and `0.87302`, and at the tighter rational endpoints:
@@ -222,9 +224,12 @@ The new proof chain supplies both its `DerivativeSoundness` and
 | `CertificateFormula.lean` | Direct and regular expressions equal the actual `1-Phi`; their derivatives equal the actual parameter derivatives, including index one |
 | `CertificateExpr.lean` | Successful interval evaluation encloses the real denotation of an expression; every analytic domain condition is checked |
 | `CertificatePrograms.lean` | Exact square-root/parameter enclosures and equality of the three generated expression programs with the actual scalar formulas |
-| `CertificateReplay.lean` | Ordinary `by decide` fields check all 362 derivative rows and four value rows against the original recorded bounds |
+| `CertificateRows00.lean` to `CertificateRows15.lean` | Check 362 derivative rows by kernel reduction |
+| `CertificateReplay.lean` | Check that the projected cells cover the original partition in exactly the recorded order |
+| `CertificateBoundary.lean` | Check all four function values and their correspondence with the recorded boundary list |
 | `CertificateReplayBase.lean` | Checked rows imply the corresponding actual real function/derivative enclosures |
-| `Proposition3.lean` | Both soundness predicates, strict decrease, Proposition 3, and the precise decimal bracket without extra soundness hypotheses |
+| `DecimalBracket.lean` | Prove boundary soundness and the decimal bracket using only the sign threshold and point evaluations |
+| `Proposition3.lean` | Prove derivative soundness, global strict decrease, and Proposition 3 |
 
 The executable checker uses these simplified analytic bounds:
 
@@ -254,7 +259,24 @@ The final unconditional source declarations are `proposition3`,
 `0.87301452 < criticalIndex < 0.87301453`. Existing root existence and exact-sign
 proofs remain independent of this numerical localization. No new axiom was added.
 
-The remaining validation step is Lean elaboration and kernel checking, including
-execution of the finite `decide` computations. This was deliberately not run.
-Static reviews, both Python rational replays, and deterministic export checks
-do not replace that step.
+## Reproducing the kernel checks
+
+```sh
+lake build BinaryPair.IntervalCertificate
+lake build BinaryPair.DecimalBracket
+lake build BinaryPair.Proposition3
+lake build
+lake env lean BinaryPair/AxiomAudit.lean
+```
+
+The first command checks partition coverage and signs. The second checks the bracket without compiling the
+derivative rows. The third checks the global derivative argument.
+
+The row fields use `by decide +kernel` so that rational division, rounding
+and comparisons are reduced by the Lean kernel. The ordinary elaborator
+reducer can get stuck on rational arithmetic in Lean 4.19.0.
+These computations can be expensive, particularly the 32 cells near the
+removable singularity. The generated modules group the rows into four
+dependency chains, with synchronous checking within each file. The boundaries
+between modules allow Lake to reuse completed batches on subsequent builds.
+The original data, analytic test and final list order are unchanged.

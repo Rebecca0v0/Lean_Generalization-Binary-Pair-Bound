@@ -1,4 +1,5 @@
 import BinaryPair
+import Lean.Util.CollectAxioms
 
 /-! Axiom reports for the complete library, including the interval certificates. -/
 #print axioms BinaryPair.TransferMap.transfer
@@ -23,6 +24,12 @@ import BinaryPair
 #print axioms BinaryPair.phi_fourth_expansion
 #print axioms BinaryPair.AsymmetricChannel.eventually_violation
 #print axioms BinaryPair.conjecture1
+#print axioms BinaryPair.criticalBeta_lt_two
+#print axioms BinaryPair.exists_uniform_violation
+#print axioms BinaryPair.admissible_half_half
+#print axioms BinaryPair.criticalBeta_maximum
+#print axioms BinaryPair.admissibleRegion_compact
+#print axioms BinaryPair.criticalBeta_continuousWithinAt_right
 #print axioms BinaryPair.admissible_two_iff
 #print axioms BinaryPair.criticalBeta_mono
 #print axioms BinaryPair.criticalBeta_isGreatest
@@ -93,3 +100,16 @@ import BinaryPair
 #print axioms BinaryPair.counterexampleExcess_strictAnti
 #print axioms BinaryPair.proposition3
 #print axioms BinaryPair.criticalIndex_decimal_bracket
+
+
+-- Numerical evidence introduces no new assumptions. In particular this
+-- excludes sorryAx and any axiom that would trust a compiled decision.
+open Lean BinaryPair in
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound,
+    ``ChenNair.lower_transfer, ``ChenNair.upper_transfer, ``Guo.sharp,
+    ``Guo.sharp_eq_iff, ``Guo.z_channel]
+  for decl in #[``proposition3, ``criticalIndex_decimal_bracket] do
+    let unexpected := (← collectAxioms decl).filter fun ax => !allowed.contains ax
+    unless unexpected.isEmpty do
+      throwError "{decl} depends on unexpected axioms {unexpected}"

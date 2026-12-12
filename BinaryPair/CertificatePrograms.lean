@@ -2,7 +2,7 @@ import BinaryPair.CertificateExpr
 import BinaryPair.CertificateFormula
 
 /-! Generated arithmetic programs. Hints affect checked interval evaluation,
-but never the real denotation of a program. No Lean execution was performed. -/
+but never the real denotation of a program. The real denotation is checked below. -/
 namespace BinaryPair.Certificate
 set_option maxRecDepth 32768
 
@@ -32,7 +32,7 @@ theorem parameterR_sound : parameterR.Mem counterexampleR := by
 theorem parameterP_sound : parameterP.Mem counterexampleP := by
   simpa only [counterexampleP, Rat.cast_ofNat] using
     Interval.mem_rdiv 128 parameterR_sound (Interval.mem_rpoint 128 2)
-      (by decide : (Interval.rpoint 128 2).AvoidsZero)
+      (by decide +kernel : (Interval.rpoint 128 2).AvoidsZero)
 
 noncomputable def realEnv (a : ℝ) : ℕ → ℝ
   | 0 => a
@@ -294,13 +294,13 @@ theorem directDerivativeProgram_denote (hints : List Interval) (a : ℝ) :
     Expr.denote (realEnv a) (directDerivativeProgram hints) = excessDirectPrime a := by
   norm_num [directDerivativeProgram, Expr.denote, realEnv, Function.update_apply,
     excessDirectPrime, psiDirectPrime, directPower, directExponent, powerSum,
-    meanLog, powerSumPrime] <;> ring
+    meanLog, powerSumPrime]
 
 theorem regularDerivativeProgram_denote (hints : List Interval) (a : ℝ) :
     Expr.denote (realEnv a) (regularDerivativeProgram hints) = excessRegularPrime a := by
   norm_num [regularDerivativeProgram, Expr.denote, realEnv, Function.update_apply,
     excessRegularPrime, psiRegularPrime, regularV, regularVPrime, regularT,
-    regularTPrime, exprel, exprelPrime, log1prel, log1prelPrime] <;> ring
+    regularTPrime, exprel, exprelPrime, log1prel, log1prelPrime]
 
 theorem derivativeProgram_denote (regular : Bool) (hints : List Interval) (a : ℝ) :
     Expr.denote (realEnv a) (derivativeProgram regular hints) =
@@ -312,6 +312,6 @@ theorem valueProgram_denote (hints : List Interval) (a : ℝ) :
     Expr.denote (realEnv a) (valueProgram hints) = excessRegular a := by
   norm_num [valueProgram, Expr.denote, realEnv, Function.update_apply,
     excessRegular, psiRegular, regularV, regularT,
-    exprel, log1prel] <;> ring
+    exprel, log1prel]
 
 end BinaryPair.Certificate

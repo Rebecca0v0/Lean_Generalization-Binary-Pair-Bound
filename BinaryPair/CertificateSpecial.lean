@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Relative exponential and logarithm series
@@ -116,8 +117,7 @@ theorem summable_powerSeries_of_abs_lt_one {c : ℕ → ℝ}
 private theorem summable_factorial_dominated {c : ℕ → ℝ}
     (hc : ∀ n, |c n| ≤ 1 / (n.factorial : ℝ)) (z : ℝ) :
     Summable (fun n => c n * z ^ n) := by
-  apply Summable.of_norm_bounded (fun n => |z| ^ n / (n.factorial : ℝ))
-    (NormedSpace.expSeries_div_hasSum_exp ℝ |z|).summable
+  refine .of_norm_bounded _ (NormedSpace.expSeries_div_summable ℝ |z|) ?_
   intro n
   rw [Real.norm_eq_abs, abs_mul, abs_pow]
   calc
@@ -175,18 +175,16 @@ private theorem hasDerivAt_powerSeries {c d : ℕ → ℝ}
   have hterm : ∀ (n : ℕ) (y : ℝ), y ∈ Set.Ioo (-r) r →
       HasDerivAt (fun x : ℝ => c (n + 1) * x ^ (n + 1)) (d n * y ^ n) y := by
     intro n y hy
-    have h := ((hasDerivAt_id y).pow (n + 1)).const_mul (c (n + 1))
-    convert h using 1
-    simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, mul_one]
-    rw [← hcoeff n]
-    ring
+    simpa only [id_eq, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, mul_one, ← mul_assoc,
+      hcoeff] using ((hasDerivAt_id y).pow (n + 1)).const_mul (c (n + 1))
   have hbound : ∀ (n : ℕ) (y : ℝ), y ∈ Set.Ioo (-r) r →
       ‖d n * y ^ n‖ ≤ |d n| * r ^ n := by
     intro n y hy
     rw [Real.norm_eq_abs, abs_mul, abs_pow]
     exact mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (abs_nonneg y) (abs_lt.mpr hy).le n) (abs_nonneg (d n))
-  have hzero : Summable (fun n : ℕ => c (n + 1) * (0 : ℝ) ^ (n + 1)) := by simp
+  have hzero : Summable (fun n : ℕ => c (n + 1) * (0 : ℝ) ^ (n + 1)) := by
+    simp [summable_zero]
   have hsum := hasDerivAt_tsum_of_isPreconnected hd isOpen_Ioo isPreconnected_Ioo
     hterm hbound (show (0 : ℝ) ∈ Set.Ioo (-r) r by constructor <;> linarith)
     hzero (abs_lt.mp hz)
@@ -198,13 +196,13 @@ private theorem expRel_coefficient_derivative (n : ℕ) :
     (relativeCoeff .expRel (n + 1) : ℝ) * ((n : ℝ) + 1) =
       (relativeCoeff .expRelPrime n : ℝ) := by
   norm_num [relativeCoeff, Nat.add_assoc]
-  <;> ring
+  ring
 
 private theorem logRel_coefficient_derivative (n : ℕ) :
     (relativeCoeff .logRel (n + 1) : ℝ) * ((n : ℝ) + 1) =
       (relativeCoeff .logRelPrime n : ℝ) := by
   norm_num [relativeCoeff, Nat.add_assoc]
-  <;> ring
+  ring
 
 /-- The relative exponential is differentiable even at its removable point. -/
 theorem hasDerivAt_exprel (z : ℝ) : HasDerivAt exprel (exprelPrime z) z := by
